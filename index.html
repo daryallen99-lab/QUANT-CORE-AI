@@ -15,6 +15,7 @@
       --green: #00d084;
       --red: #ff4d5e;
       --accent: #2d8cff;
+      --amber: #ffc107;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,6 +30,7 @@
     .hidden { display: none !important; }
     .text-green { color: var(--green); }
     .text-red { color: var(--red); }
+    .text-amber { color: var(--amber); }
 
     /* Barra Superior */
     .topbar {
@@ -56,12 +58,12 @@
       background: rgba(0, 208, 132, 0.15); color: var(--green); border: 1px solid rgba(0, 208, 132, 0.35);
     }
     .badge-live.paused {
-      background: rgba(255, 193, 7, 0.15); color: #ffc107; border-color: rgba(255, 193, 7, 0.35);
+      background: rgba(255, 193, 7, 0.15); color: var(--amber); border-color: rgba(255, 193, 7, 0.35);
     }
     .badge-live.idle {
       background: rgba(138, 153, 178, 0.15); color: var(--text-muted); border-color: rgba(138, 153, 178, 0.3);
     }
-    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     /* Botones y Controles */
     .btn {
@@ -80,6 +82,60 @@
     .select-control, .input-sm, input {
       background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
       border-radius: 8px; padding: 8px 10px; font-size: 0.82rem;
+    }
+
+    /* Panel de Control Operativo (Tamaño de Posición, Prioridad y Racha) */
+    .trade-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .control-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+    .pause-notice {
+      background: rgba(255, 193, 7, 0.12);
+      border: 1px solid rgba(255, 193, 7, 0.35);
+      color: var(--amber);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .insufficient-notice {
+      background: rgba(255, 77, 94, 0.12);
+      border: 1px solid rgba(255, 77, 94, 0.35);
+      color: var(--red);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
     }
 
     /* Cartel Animado Sin Contador */
@@ -164,9 +220,11 @@
     }
     .history-item { cursor: default; }
     .asset-item.selected { border-color: var(--accent); }
-    .asset-meta { display: flex; flex-direction: column; }
+    .asset-meta { display: flex; flex-direction: column; gap: 2px; }
     .asset-meta strong { font-size: 0.84rem; }
     .asset-meta span { font-size: 0.74rem; color: var(--text-muted); }
+    .history-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+    .history-right small { font-size: 0.72rem; color: var(--text-muted); }
     .progress-wrap { width: 90px; height: 6px; background: #0b1019; border-radius: 99px; overflow: hidden; flex-shrink: 0; }
     .progress-fill { height: 100%; background: var(--green); }
 
@@ -245,6 +303,56 @@
     </div>
   </header>
 
+  <!-- Barra de Control de Posición, Prioridad y Resumen de Bloque -->
+  <section class="trade-controls-bar">
+    <div class="control-group">
+      <span class="control-label">Capital por Operación:</span>
+      <select id="tradeSizeMode" class="select-control" title="Modo de asignación por operación">
+        <option value="fixed_5">$5.00 USDT</option>
+        <option value="fixed_10" selected>$10.00 USDT</option>
+        <option value="fixed_25">$25.00 USDT</option>
+        <option value="fixed_50">$50.00 USDT</option>
+        <option value="pct_10">10% del Balance</option>
+        <option value="pct_25">25% del Balance</option>
+        <option value="custom">Monto Libre (USDT)</option>
+      </select>
+      <input
+        type="number"
+        id="customTradeAmount"
+        class="input-sm hidden"
+        min="1"
+        step="1"
+        value="15"
+        style="width: 105px;"
+        placeholder="USDT"
+      />
+
+      <span class="control-label" style="margin-left: 6px;">Prioridad:</span>
+      <select id="priorityCategory" class="select-control" title="Enfoque de cartera">
+        <option value="balanced" selected>Balanceada (24 Activos)</option>
+        <option value="metal_energy">Metales y Energía</option>
+        <option value="index_stock">Índices y Acciones</option>
+        <option value="ai_token">Tokens del Motor</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <div id="pauseStateBanner" class="pause-notice hidden">
+        Motor en pausa de reajuste de mercado (ciclo de descanso activo)
+      </div>
+      <div id="insufficientSizeNotice" class="insufficient-notice hidden">
+        Monto ajustado al saldo disponible
+      </div>
+      <div class="streak-pill" title="Resumen del bloque operativo actual">
+        <span>Bloque actual:</span>
+        <strong class="text-green" id="blockWins">0 Positivas</strong>
+        <span>/</span>
+        <strong class="text-red" id="blockLosses">0 Negativas</strong>
+        <span id="streakBadge" class="text-muted">• Racha: 0</span>
+      </div>
+    </div>
+  </section>
+
   <!-- Cartel Animado Global (Sin contador visual) -->
   <div id="animatedBanner" class="animated-banner hidden" role="status" aria-live="polite">
     <div class="spinner"></div>
@@ -290,7 +398,7 @@
   <!-- Barra de Acciones Financieras -->
   <section class="action-bar">
     <button id="btnOpenDeposit" class="btn btn-primary">Depositar USDT (BSC)</button>
-    <button id="btnOpenWithdraw" class="btn btn-secondary">Retirar (Mín. $1,000)</button>
+    <button id="btnOpenWithdraw" class="btn btn-secondary">Retirar (Mín. $350)</button>
     <button id="btnOpenAllocCalc" class="btn btn-outline">Calculadora desde 25 USDT</button>
     <button id="btnExportData" class="btn btn-ghost">Exportar Historial</button>
     <button id="btnResetData" class="btn btn-ghost">Reiniciar Datos</button>
@@ -342,6 +450,12 @@
             <option value="metal_energy">Metales y Energía</option>
             <option value="index_stock">Índices y Acciones</option>
             <option value="ai_token">Tokens del Motor</option>
+          </select>
+          <select id="assetSort" class="select-control" title="Ordenar activos">
+            <option value="default">Orden: Cartera</option>
+            <option value="name_asc">Nombre (A-Z)</option>
+            <option value="price_desc">Precio (Mayor a Menor)</option>
+            <option value="price_asc">Precio (Menor a Mayor)</option>
           </select>
         </div>
       </div>
@@ -443,11 +557,11 @@
     </div>
   </div>
 
-  <!-- MODAL: Retiro (Mínimo $1,000) -->
+  <!-- MODAL: Retiro Multi-Moneda (Mínimo $350.00 USDT) -->
   <div id="withdrawModal" class="modal hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Solicitud de Retiro (Mínimo $1,000.00 USDT)</h3>
+        <h3>Solicitud de Retiro (Mínimo $350.00 USDT)</h3>
         <button class="close-modal" data-close="withdrawModal">&times;</button>
       </div>
       <div class="balance-summary">
@@ -456,11 +570,20 @@
       </div>
       <p id="withdrawNotice" class="form-error hidden"></p>
       <form id="withdrawForm" class="form-stack">
-        <label>Monto a Retirar (USDT)
-          <input type="number" id="withdrawAmount" step="0.01" min="1000" required placeholder="1000.00" />
+        <label>Criptomoneda de Retiro
+          <select id="withdrawCoin" class="select-control">
+            <option value="USDT">USDT (Tether)</option>
+            <option value="USDC">USDC (USD Coin)</option>
+            <option value="SOL">SOL (Solana)</option>
+            <option value="BTC">BTC (Bitcoin)</option>
+            <option value="BNB">BNB (Binance Coin)</option>
+          </select>
         </label>
-        <label>Wallet Destino (BEP20)
-          <input type="text" id="withdrawWallet" required placeholder="0x..." />
+        <label>Monto a Retirar (Equivalente en USDT — Mín. $350.00)
+          <input type="number" id="withdrawAmount" step="0.01" min="350" required placeholder="350.00" />
+        </label>
+        <label>Dirección de Wallet Destino
+          <input type="text" id="withdrawWallet" required placeholder="Ingresa la dirección de destino" />
         </label>
         <button type="submit" class="btn btn-primary full">Confirmar Retiro</button>
       </form>
@@ -485,7 +608,7 @@
     (() => {
       const TERMINAL_CONFIG = {
         MIN_INVESTMENT: 25.00,
-        MIN_WITHDRAWAL: 1000.00,
+        MIN_WITHDRAWAL: 350.00,
         ACTIVE_BLOCK_MS: 20 * 60 * 1000,
         PAUSE_BLOCK_MS: 3 * 60 * 1000,
         TICK_INTERVAL_MS: 3200,
@@ -522,7 +645,7 @@
         ]
       };
 
-      const STORAGE_KEY = "qc_terminal_realistic_v1";
+      const STORAGE_KEY = "qc_terminal_final_v1";
 
       function defaultAccountState(username = "Visitante", email = "", assignedWallet = "") {
         const now = Date.now();
@@ -536,6 +659,9 @@
           losses: 0.00,
           winsCount: 0,
           lossesCount: 0,
+          blockWins: 0,
+          blockLosses: 0,
+          currentStreak: 0,
           pnlSeries: [0],
           history: [],
           usedHashes: [],
@@ -562,6 +688,7 @@
       let candles = [];
       let historyFilter = "all";
       let bannerTimeout = null;
+      let wasInPause = false;
 
       function saveStore() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
@@ -573,13 +700,54 @@
 
       function getActiveAccount() {
         if (hasActiveSession()) {
-          return store.users[store.currentUser];
+          const acc = store.users[store.currentUser];
+          acc.blockWins = acc.blockWins || 0;
+          acc.blockLosses = acc.blockLosses || 0;
+          acc.currentStreak = acc.currentStreak || 0;
+          return acc;
         }
         return defaultAccountState();
       }
 
       function canRunEngine(acc) {
         return hasActiveSession() && acc.balance > 0;
+      }
+
+      function getDesiredPositionSize(balance) {
+        const mode = document.getElementById("tradeSizeMode").value;
+        let requested = 10;
+
+        if (mode === "fixed_5") requested = 5;
+        else if (mode === "fixed_10") requested = 10;
+        else if (mode === "fixed_25") requested = 25;
+        else if (mode === "fixed_50") requested = 50;
+        else if (mode === "pct_10") requested = balance * 0.10;
+        else if (mode === "pct_25") requested = balance * 0.25;
+        else if (mode === "custom") {
+          requested = Math.max(1, parseFloat(document.getElementById("customTradeAmount").value) || 1);
+        }
+
+        const isAdjusted = balance > 0 && requested > balance;
+        const effective = balance > 0 ? Math.min(requested, balance) : requested;
+        return {
+          effective: Number(effective.toFixed(2)),
+          isAdjusted
+        };
+      }
+
+      function pickWeightedAsset() {
+        const priority = document.getElementById("priorityCategory").value;
+        const pool = [];
+        TERMINAL_CONFIG.ASSETS.forEach(asset => {
+          let copies = asset.weight;
+          if (priority !== "balanced" && asset.category === priority) {
+            copies *= 3;
+          }
+          for (let i = 0; i < copies; i++) {
+            pool.push(asset);
+          }
+        });
+        return pool[Math.floor(Math.random() * pool.length)];
       }
 
       function buildBatchOf20() {
@@ -600,24 +768,30 @@
         return queue;
       }
 
-      // Variaciones graduales y proporcionales al balance para evitar subidas irreales
-      function randomTradeAmount(isWin, balance, profile = "dinamico") {
-        const capByBalance = Math.max(0.05, balance * 0.015);
+      // Resultados proporcionales al tamaño de posición seleccionado y realistas
+      function calculateProportionalDelta(isWin, positionSize, balance, profile = "dinamico") {
         const r = Math.random();
-        let raw;
+        let pctReturn;
 
         if (r < 0.65) {
-          raw = 0.02 + Math.random() * 0.38;
+          pctReturn = 0.008 + Math.random() * 0.022; // 0.8% a 3.0% de la posición
         } else if (r < 0.92) {
-          raw = 0.40 + Math.random() * 1.10;
+          pctReturn = 0.030 + Math.random() * 0.045; // 3.0% a 7.5% de la posición
         } else {
-          raw = 1.10 + Math.random() * 1.40;
+          pctReturn = 0.075 + Math.random() * 0.045; // 7.5% a 12.0% de la posición
         }
 
-        const profileMult = profile === "estable" ? 0.7 : profile === "impulso" ? 1.25 : 1.0;
+        const profileMult = profile === "estable" ? 0.72 : profile === "impulso" ? 1.28 : 1.0;
         const sideMult = isWin ? 1.0 : 0.75;
-        const bounded = Math.min(raw * profileMult * sideMult, Math.max(0.45, capByBalance));
-        return Number(Math.max(0.01, bounded).toFixed(2));
+        const rawDelta = positionSize * pctReturn * profileMult * sideMult;
+        const maxAllowed = Math.max(0.15, balance * 0.12);
+        return Number(Math.min(Math.max(0.01, rawDelta), maxAllowed).toFixed(2));
+      }
+
+      function formatUnits(units) {
+        if (units >= 100) return units.toFixed(2);
+        if (units >= 1) return units.toFixed(4);
+        return units.toFixed(6);
       }
 
       function showAnimatedBanner(title, subtitle, durationMs = 2600) {
@@ -644,9 +818,11 @@
           acc.batchQueue = buildBatchOf20();
         }
         const isWin = acc.batchQueue.shift();
-        const asset = TERMINAL_CONFIG.ASSETS[Math.floor(Math.random() * TERMINAL_CONFIG.ASSETS.length)];
+        const asset = pickWeightedAsset();
         const profile = document.getElementById("strategySelect").value;
-        const delta = randomTradeAmount(isWin, acc.balance, profile);
+        const { effective: positionSize } = getDesiredPositionSize(acc.balance);
+        const unitsBought = positionSize / asset.price;
+        const delta = calculateProportionalDelta(isWin, positionSize, acc.balance, profile);
         const side = Math.random() > 0.48 ? "SELL" : "BUY";
 
         const pctMove = (isWin ? 1 : -1) * (0.04 + Math.random() * 0.35);
@@ -656,11 +832,15 @@
           acc.balance = Number((acc.balance + delta).toFixed(2));
           acc.profits = Number((acc.profits + delta).toFixed(2));
           acc.winsCount += 1;
+          acc.blockWins += 1;
+          acc.currentStreak = acc.currentStreak >= 0 ? acc.currentStreak + 1 : 1;
         } else {
           const actualLoss = Math.min(delta, acc.balance);
           acc.balance = Number(Math.max(0, acc.balance - actualLoss).toFixed(2));
           acc.losses = Number((acc.losses + actualLoss).toFixed(2));
           acc.lossesCount += 1;
+          acc.blockLosses += 1;
+          acc.currentStreak = acc.currentStreak <= 0 ? acc.currentStreak - 1 : -1;
         }
 
         const net = Number((acc.profits - acc.losses).toFixed(2));
@@ -668,28 +848,30 @@
         if (acc.pnlSeries.length > 80) acc.pnlSeries.shift();
 
         const signedAmount = isWin ? delta : -delta;
-        const pctImpact = acc.invested > 0 ? ((signedAmount / acc.invested) * 100).toFixed(2) : "0.00";
+        const pctImpact = positionSize > 0 ? ((signedAmount / positionSize) * 100).toFixed(2) : "0.00";
 
         acc.history.unshift({
           type: side,
           ticker: asset.ticker,
           name: asset.name,
+          units: formatUnits(unitsBought),
+          allocated: positionSize.toFixed(2),
           amount: signedAmount,
           pct: pctImpact,
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
         });
         if (acc.history.length > 60) acc.history.pop();
 
-        if (!silent && Math.random() < 0.2) {
+        if (!silent && Math.random() < 0.22) {
           if (side === "BUY") {
             showAnimatedBanner(
-              `Ejecutando compra automática en ${asset.ticker}`,
+              `Compra automática: ${formatUnits(unitsBought)} ${asset.ticker} ($${positionSize.toFixed(2)})`,
               `Asignando liquidez según comportamiento de mercado`
             );
           } else {
             showAnimatedBanner(
-              `Cerrando venta automática en ${asset.ticker}`,
-              `Resultado de operación: ${signedAmount >= 0 ? "+" : ""}$${signedAmount.toFixed(2)} USDT`
+              `Venta automática: ${formatUnits(unitsBought)} ${asset.ticker}`,
+              `Resultado de posición: ${signedAmount >= 0 ? "+" : ""}$${signedAmount.toFixed(2)} USDT`
             );
           }
         }
@@ -873,19 +1055,51 @@
         pnlBadge.textContent = `${net > 0 ? "+" : ""}$${net.toFixed(2)} USDT`;
         pnlBadge.className = net >= 0 ? "pill-positive" : "pill-negative";
 
+        // Resumen de bloque y racha
+        document.getElementById("blockWins").textContent = `${acc.blockWins} Positivas`;
+        document.getElementById("blockLosses").textContent = `${acc.blockLosses} Negativas`;
+        const streakEl = document.getElementById("streakBadge");
+        if (acc.currentStreak > 0) {
+          streakEl.textContent = `• Racha: +${acc.currentStreak}`;
+          streakEl.className = "text-green";
+        } else if (acc.currentStreak < 0) {
+          streakEl.textContent = `• Racha: ${acc.currentStreak}`;
+          streakEl.className = "text-red";
+        } else {
+          streakEl.textContent = "• Racha: 0";
+          streakEl.className = "text-muted";
+        }
+
+        // Aviso de saldo insuficiente para el tamaño de posición seleccionado
+        const sizeInfo = getDesiredPositionSize(acc.balance);
+        const insuffEl = document.getElementById("insufficientSizeNotice");
+        if (logged && acc.balance > 0 && sizeInfo.isAdjusted) {
+          insuffEl.textContent = `Saldo insuficiente para el monto elegido • Operando con $${sizeInfo.effective.toFixed(2)} USDT`;
+          insuffEl.classList.remove("hidden");
+        } else {
+          insuffEl.classList.add("hidden");
+        }
+
         const badge = document.getElementById("engineStatusBadge");
+        const pauseBanner = document.getElementById("pauseStateBanner");
+        const inPause = logged && acc.balance > 0 && isInPausePhase(acc);
+
         if (!logged) {
           badge.textContent = "SIN SESIÓN";
           badge.className = "badge-live idle";
+          pauseBanner.classList.add("hidden");
         } else if (acc.balance <= 0) {
           badge.textContent = "SALDO $0.00";
           badge.className = "badge-live idle";
-        } else if (isInPausePhase(acc)) {
+          pauseBanner.classList.add("hidden");
+        } else if (inPause) {
           badge.textContent = "PAUSA DE REAJUSTE";
           badge.className = "badge-live paused";
+          pauseBanner.classList.remove("hidden");
         } else {
           badge.textContent = "MOTOR OPERATIVO";
           badge.className = "badge-live";
+          pauseBanner.classList.add("hidden");
         }
 
         document.getElementById("kpiSessionUser").textContent = logged
@@ -908,14 +1122,25 @@
       function renderAssetList() {
         const query = document.getElementById("assetSearch").value.trim().toLowerCase();
         const cat = document.getElementById("categoryFilter").value;
+        const sortBy = document.getElementById("assetSort").value;
         const container = document.getElementById("assetList");
         container.innerHTML = "";
 
-        TERMINAL_CONFIG.ASSETS.filter(a => {
+        let list = TERMINAL_CONFIG.ASSETS.filter(a => {
           const matchCat = cat === "all" || a.category === cat;
           const matchQuery = a.ticker.toLowerCase().includes(query) || a.name.toLowerCase().includes(query);
           return matchCat && matchQuery;
-        }).forEach(asset => {
+        });
+
+        if (sortBy === "name_asc") {
+          list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+        } else if (sortBy === "price_desc") {
+          list = [...list].sort((a, b) => b.price - a.price);
+        } else if (sortBy === "price_asc") {
+          list = [...list].sort((a, b) => a.price - b.price);
+        }
+
+        list.forEach(asset => {
           const div = document.createElement("div");
           div.className = `asset-item ${asset.ticker === selectedAsset.ticker ? "selected" : ""}`;
           div.innerHTML = `
@@ -946,14 +1171,24 @@
             const pos = it.amount >= 0;
             const div = document.createElement("div");
             div.className = "history-item";
+
+            const subLine = it.units
+              ? `${it.units} ${it.ticker} ($${it.allocated} USDT) • ${it.time}`
+              : `${it.name} • ${it.time}`;
+
+            const extraDetail = it.detail ? `<small>${it.detail}</small>` : "";
+
             div.innerHTML = `
               <div class="asset-meta">
                 <strong>${it.type} • ${it.ticker}</strong>
-                <span>${it.name} • ${it.time}</span>
+                <span>${subLine}</span>
               </div>
-              <strong class="${pos ? "text-green" : "text-red"}">
-                ${pos ? "+" : ""}$${it.amount.toFixed(2)} (${it.pct}%)
-              </strong>
+              <div class="history-right">
+                <strong class="${pos ? "text-green" : "text-red"}">
+                  ${pos ? "+" : ""}$${Math.abs(it.amount).toFixed(2)} (${it.pct}%)
+                </strong>
+                ${extraDetail}
+              </div>
             `;
             container.appendChild(div);
           });
@@ -978,6 +1213,14 @@
         document.querySelectorAll(".close-modal").forEach(btn => {
           btn.onclick = () => document.getElementById(btn.dataset.close).classList.add("hidden");
         });
+
+        document.getElementById("tradeSizeMode").onchange = e => {
+          const customInput = document.getElementById("customTradeAmount");
+          customInput.classList.toggle("hidden", e.target.value !== "custom");
+          renderUI();
+        };
+
+        document.getElementById("customTradeAmount").oninput = () => renderUI();
 
         document.getElementById("btnAuthModal").onclick = () => {
           document.getElementById("authModal").classList.remove("hidden");
@@ -1139,6 +1382,7 @@
               name: "Depósito Binance Smart Chain",
               amount,
               pct: "100.0",
+              detail: `Hash: ${hash.slice(0, 10)}...${hash.slice(-6)}`,
               time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
             });
             saveStore();
@@ -1159,7 +1403,7 @@
           document.getElementById("withdrawAvailableBalance").textContent = `$${acc.balance.toFixed(2)} USDT`;
 
           if (!hasActiveSession() || acc.balance < TERMINAL_CONFIG.MIN_WITHDRAWAL) {
-            notice.textContent = "Usted no tiene saldo para realizar un retiro. El mínimo de retiro habilitado es de $1,000.00 USDT.";
+            notice.textContent = "Usted no tiene saldo para realizar un retiro. El mínimo de retiro habilitado es de $350.00 USDT.";
             notice.classList.remove("hidden");
             form.classList.add("hidden");
           } else {
@@ -1173,11 +1417,18 @@
           e.preventDefault();
           if (!hasActiveSession()) return;
           const acc = getActiveAccount();
+          const coin = document.getElementById("withdrawCoin").value;
           const amount = parseFloat(document.getElementById("withdrawAmount").value);
+          const walletDest = document.getElementById("withdrawWallet").value.trim();
           const notice = document.getElementById("withdrawNotice");
 
           if (isNaN(amount) || amount < TERMINAL_CONFIG.MIN_WITHDRAWAL || amount > acc.balance) {
-            notice.textContent = "Monto inválido. Debe ser mínimo $1,000.00 USDT y no superar tu saldo disponible.";
+            notice.textContent = "Monto inválido. Debe ser mínimo $350.00 USDT y no superar tu saldo disponible.";
+            notice.classList.remove("hidden");
+            return;
+          }
+          if (walletDest.length < 16) {
+            notice.textContent = "Ingresa una dirección de wallet de destino válida.";
             notice.classList.remove("hidden");
             return;
           }
@@ -1185,15 +1436,17 @@
           acc.balance = Number((acc.balance - amount).toFixed(2));
           acc.history.unshift({
             type: "WITHDRAW",
-            ticker: "USDT-BSC",
-            name: "Retiro Procesado",
+            ticker: coin,
+            name: `Retiro en ${coin}`,
             amount: -amount,
             pct: "0.00",
+            detail: `Destino: ${walletDest.slice(0, 8)}...${walletDest.slice(-6)}`,
             time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           });
           saveStore();
+          document.getElementById("withdrawForm").reset();
           document.getElementById("withdrawModal").classList.add("hidden");
-          showAnimatedBanner("Solicitud de retiro procesada", `Monto retirado: $${amount.toFixed(2)} USDT`);
+          showAnimatedBanner(`Retiro en ${coin} procesado`, `Monto enviado: $${amount.toFixed(2)} USDT`);
           renderUI();
         };
 
@@ -1208,6 +1461,8 @@
 
         document.getElementById("assetSearch").oninput = renderAssetList;
         document.getElementById("categoryFilter").onchange = renderAssetList;
+        document.getElementById("assetSort").onchange = renderAssetList;
+
         document.querySelectorAll("#historyFilters .chip").forEach(btn => {
           btn.onclick = () => {
             document.querySelectorAll("#historyFilters .chip").forEach(b => b.classList.remove("active"));
@@ -1282,11 +1537,19 @@
             return;
           }
 
-          if (isInPausePhase(acc, now)) {
+          const inPause = isInPausePhase(acc, now);
+          if (inPause) {
+            wasInPause = true;
             acc.lastTickAt = now;
             saveStore();
             renderUI();
             return;
+          }
+
+          if (wasInPause) {
+            acc.blockWins = 0;
+            acc.blockLosses = 0;
+            wasInPause = false;
           }
 
           executeAutoTrade(acc, false);
