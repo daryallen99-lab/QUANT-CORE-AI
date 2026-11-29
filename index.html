@@ -58,6 +58,9 @@
     .badge-live.paused {
       background: rgba(255, 193, 7, 0.15); color: #ffc107; border-color: rgba(255, 193, 7, 0.35);
     }
+    .badge-live.idle {
+      background: rgba(138, 153, 178, 0.15); color: var(--text-muted); border-color: rgba(138, 153, 178, 0.3);
+    }
     .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
     /* Botones y Controles */
@@ -225,7 +228,7 @@
     <div class="brand">
       <div class="brand-logo">Q</div>
       <div>
-        <h1>QUANTCORE <span class="badge-live" id="engineStatusBadge">MOTOR OPERATIVO</span></h1>
+        <h1>QUANTCORE <span class="badge-live idle" id="engineStatusBadge">SIN SESIÓN</span></h1>
         <p class="subtitle">Terminal Cuantitativa Multi-Activo</p>
       </div>
     </div>
@@ -255,32 +258,32 @@
   <section class="kpi-grid">
     <article class="kpi-card">
       <span class="kpi-label">Capital Invertido</span>
-      <strong class="kpi-value" id="kpiInvested">$25.00 USDT</strong>
-      <small class="kpi-sub">Base mínima: $25.00 USDT</small>
+      <strong class="kpi-value" id="kpiInvested">$0.00 USDT</strong>
+      <small class="kpi-sub">Depósito mínimo: $25.00 USDT</small>
     </article>
 
     <article class="kpi-card">
       <span class="kpi-label">Balance Acumulado</span>
-      <strong class="kpi-value" id="kpiBalance">$25.00 USDT</strong>
-      <small class="kpi-sub" id="kpiSessionUser">Modo Activo en Vivo</small>
+      <strong class="kpi-value" id="kpiBalance">$0.00 USDT</strong>
+      <small class="kpi-sub" id="kpiSessionUser">Sin sesión iniciada</small>
     </article>
 
     <article class="kpi-card">
       <span class="kpi-label">Ganancias Totales</span>
-      <strong class="kpi-value text-green" id="kpiProfits">+$0.00 USDT</strong>
-      <small class="kpi-sub text-green" id="kpiWinRate">Eficiencia: 0.0%</small>
+      <strong class="kpi-value" id="kpiProfits">$0.00 USDT</strong>
+      <small class="kpi-sub" id="kpiWinRate">Eficiencia: 0.0%</small>
     </article>
 
     <article class="kpi-card">
       <span class="kpi-label">Pérdidas Totales</span>
-      <strong class="kpi-value text-red" id="kpiLosses">-$0.00 USDT</strong>
+      <strong class="kpi-value" id="kpiLosses">$0.00 USDT</strong>
       <small class="kpi-sub" id="kpiOpsCount">Operaciones: 0</small>
     </article>
 
     <article class="kpi-card">
       <span class="kpi-label">Rendimiento Neto</span>
-      <strong class="kpi-value text-green" id="kpiNetPercent">+0.00%</strong>
-      <small class="kpi-sub" id="kpiNetUsd">+$0.00 USDT neto</small>
+      <strong class="kpi-value" id="kpiNetPercent">0.00%</strong>
+      <small class="kpi-sub" id="kpiNetUsd">$0.00 USDT neto</small>
     </article>
   </section>
 
@@ -295,12 +298,12 @@
 
   <!-- Zona Principal: Gráficas -->
   <main class="main-grid">
-    <!-- Gráfica 1: Velas y Movimiento del Dinero -->
+    <!-- Gráfica 1: Velas y Movimiento del Mercado -->
     <section class="panel chart-panel">
       <div class="panel-header">
         <div>
           <h2 id="activeAssetTitle">XAU/USD • Oro Spot</h2>
-          <p class="panel-sub" id="activeAssetPrice">$2,642.50 <span class="text-green">+0.42%</span></p>
+          <p class="panel-sub" id="activeAssetPrice">$2,642.50</p>
         </div>
         <div class="timeframe-group" id="timeframeGroup">
           <button class="tf-btn active" data-tf="1m">1m</button>
@@ -320,7 +323,7 @@
           <h2>Ganancias y Pérdidas Acumuladas</h2>
           <p class="panel-sub">Evolución neta consolidada por operación</p>
         </div>
-        <span class="pill-positive" id="pnlBadge">+$0.00 USDT</span>
+        <span class="pill-positive" id="pnlBadge">$0.00 USDT</span>
       </div>
       <canvas id="pnlCanvas" height="320"></canvas>
     </section>
@@ -485,7 +488,7 @@
         MIN_WITHDRAWAL: 1000.00,
         ACTIVE_BLOCK_MS: 20 * 60 * 1000,
         PAUSE_BLOCK_MS: 3 * 60 * 1000,
-        TICK_INTERVAL_MS: 450,
+        TICK_INTERVAL_MS: 3200,
         BSC_WALLETS: [
           "0xfaDc8989b805B5606236aa9f0C2D353ac80cB232",
           "0xf13f74A8cEcd1D847930019e0766673B021FEb91",
@@ -519,7 +522,7 @@
         ]
       };
 
-      const STORAGE_KEY = "qc_terminal_single_v1";
+      const STORAGE_KEY = "qc_terminal_realistic_v1";
 
       function defaultAccountState(username = "Visitante", email = "", assignedWallet = "") {
         const now = Date.now();
@@ -527,8 +530,8 @@
           username,
           email,
           assignedWallet,
-          invested: 25.00,
-          balance: 25.00,
+          invested: 0.00,
+          balance: 0.00,
           profits: 0.00,
           losses: 0.00,
           winsCount: 0,
@@ -564,19 +567,27 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
       }
 
+      function hasActiveSession() {
+        return Boolean(store.currentUser && store.users[store.currentUser]);
+      }
+
       function getActiveAccount() {
-        if (store.currentUser && store.users[store.currentUser]) {
+        if (hasActiveSession()) {
           return store.users[store.currentUser];
         }
-        return store.guest;
+        return defaultAccountState();
+      }
+
+      function canRunEngine(acc) {
+        return hasActiveSession() && acc.balance > 0;
       }
 
       function buildBatchOf20() {
         const patterns = [
-          { wins: 17, losses: 3 },
-          { wins: 16, losses: 4 },
-          { wins: 18, losses: 2 },
-          { wins: 15, losses: 5 }
+          { wins: 13, losses: 7 },
+          { wins: 14, losses: 6 },
+          { wins: 12, losses: 8 },
+          { wins: 13, losses: 7 }
         ];
         const chosen = patterns[Math.floor(Math.random() * patterns.length)];
         const queue = [];
@@ -589,19 +600,24 @@
         return queue;
       }
 
-      function randomTradeAmount(isWin, profile = "dinamico") {
+      // Variaciones graduales y proporcionales al balance para evitar subidas irreales
+      function randomTradeAmount(isWin, balance, profile = "dinamico") {
+        const capByBalance = Math.max(0.05, balance * 0.015);
         const r = Math.random();
-        let base;
-        if (r < 0.45) {
-          base = 0.01 + Math.random() * 0.98;
-        } else if (r < 0.85) {
-          base = 1.00 + Math.random() * 6.00;
+        let raw;
+
+        if (r < 0.65) {
+          raw = 0.02 + Math.random() * 0.38;
+        } else if (r < 0.92) {
+          raw = 0.40 + Math.random() * 1.10;
         } else {
-          base = 7.00 + Math.random() * 6.00;
+          raw = 1.10 + Math.random() * 1.40;
         }
-        const mult = profile === "estable" ? 0.65 : profile === "impulso" ? 1.25 : 1.0;
-        const lossScale = isWin ? 1.0 : 0.55;
-        return Number((base * mult * lossScale).toFixed(2));
+
+        const profileMult = profile === "estable" ? 0.7 : profile === "impulso" ? 1.25 : 1.0;
+        const sideMult = isWin ? 1.0 : 0.75;
+        const bounded = Math.min(raw * profileMult * sideMult, Math.max(0.45, capByBalance));
+        return Number(Math.max(0.01, bounded).toFixed(2));
       }
 
       function showAnimatedBanner(title, subtitle, durationMs = 2600) {
@@ -622,16 +638,18 @@
       }
 
       function executeAutoTrade(acc, silent = false) {
+        if (!canRunEngine(acc)) return;
+
         if (!acc.batchQueue || acc.batchQueue.length === 0) {
           acc.batchQueue = buildBatchOf20();
         }
         const isWin = acc.batchQueue.shift();
         const asset = TERMINAL_CONFIG.ASSETS[Math.floor(Math.random() * TERMINAL_CONFIG.ASSETS.length)];
         const profile = document.getElementById("strategySelect").value;
-        const delta = randomTradeAmount(isWin, profile);
-        const side = Math.random() > 0.45 ? "SELL" : "BUY";
+        const delta = randomTradeAmount(isWin, acc.balance, profile);
+        const side = Math.random() > 0.48 ? "SELL" : "BUY";
 
-        const pctMove = (isWin ? 1 : -1) * (0.08 + Math.random() * 0.75);
+        const pctMove = (isWin ? 1 : -1) * (0.04 + Math.random() * 0.35);
         asset.price = Number((asset.price * (1 + pctMove / 100)).toFixed(asset.price < 10 ? 4 : 2));
 
         if (isWin) {
@@ -639,7 +657,7 @@
           acc.profits = Number((acc.profits + delta).toFixed(2));
           acc.winsCount += 1;
         } else {
-          const actualLoss = Math.min(delta, Math.max(0.01, acc.balance * 0.15));
+          const actualLoss = Math.min(delta, acc.balance);
           acc.balance = Number(Math.max(0, acc.balance - actualLoss).toFixed(2));
           acc.losses = Number((acc.losses + actualLoss).toFixed(2));
           acc.lossesCount += 1;
@@ -662,26 +680,32 @@
         });
         if (acc.history.length > 60) acc.history.pop();
 
-        if (!silent && Math.random() < 0.22) {
+        if (!silent && Math.random() < 0.2) {
           if (side === "BUY") {
             showAnimatedBanner(
               `Ejecutando compra automática en ${asset.ticker}`,
-              `Asignando capital según comportamiento de mercado`
+              `Asignando liquidez según comportamiento de mercado`
             );
           } else {
             showAnimatedBanner(
               `Cerrando venta automática en ${asset.ticker}`,
-              `Consolidando ${signedAmount >= 0 ? "+" : ""}$${signedAmount.toFixed(2)} USDT en balance`
+              `Resultado de operación: ${signedAmount >= 0 ? "+" : ""}$${signedAmount.toFixed(2)} USDT`
             );
           }
         }
       }
 
       function catchUpElapsedActivity() {
+        if (!hasActiveSession()) return;
         const acc = getActiveAccount();
+        if (!canRunEngine(acc)) {
+          acc.lastTickAt = Date.now();
+          saveStore();
+          return;
+        }
         const now = Date.now();
         const elapsed = Math.max(0, now - (acc.lastTickAt || now));
-        const catchUpOps = Math.min(40, Math.floor(elapsed / 15000));
+        const catchUpOps = Math.min(20, Math.floor(elapsed / 30000));
         for (let i = 0; i < catchUpOps; i++) {
           executeAutoTrade(acc, true);
         }
@@ -691,14 +715,14 @@
 
       function seedCandles(basePrice) {
         candles = [];
-        let p = basePrice * 0.985;
+        let p = basePrice * 0.994;
         for (let i = 0; i < 42; i++) {
           const open = p;
-          const change = (Math.random() - 0.47) * (basePrice * 0.006);
+          const change = (Math.random() - 0.5) * (basePrice * 0.003);
           const close = open + change;
-          const high = Math.max(open, close) + Math.random() * (basePrice * 0.003);
-          const low = Math.min(open, close) - Math.random() * (basePrice * 0.003);
-          const vol = 20 + Math.random() * 80;
+          const high = Math.max(open, close) + Math.random() * (basePrice * 0.0015);
+          const low = Math.min(open, close) - Math.random() * (basePrice * 0.0015);
+          const vol = 20 + Math.random() * 55;
           candles.push({ open, close, high, low, vol });
           p = close;
         }
@@ -710,9 +734,9 @@
         const newCandle = {
           open: last.close,
           close: target,
-          high: Math.max(last.close, target) * (1 + Math.random() * 0.0015),
-          low: Math.min(last.close, target) * (1 - Math.random() * 0.0015),
-          vol: 25 + Math.random() * 75
+          high: Math.max(last.close, target) * (1 + Math.random() * 0.0008),
+          low: Math.min(last.close, target) * (1 - Math.random() * 0.0008),
+          vol: 20 + Math.random() * 55
         };
         candles.push(newCandle);
         if (candles.length > 48) candles.shift();
@@ -788,14 +812,15 @@
         const h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
-        if (series.length < 2) return;
+        if (!series || series.length < 2) return;
         const minV = Math.min(...series, 0);
-        const maxV = Math.max(...series, 1);
+        const maxV = Math.max(...series, 0.5);
         const range = maxV - minV || 1;
         const stepX = w / (series.length - 1);
 
-        const isPositive = series[series.length - 1] >= 0;
-        const stroke = isPositive ? "#00d084" : "#ff4d5e";
+        const lastVal = series[series.length - 1];
+        const isPositive = lastVal >= 0;
+        const stroke = lastVal === 0 ? "#2d8cff" : (isPositive ? "#00d084" : "#ff4d5e");
 
         ctx.beginPath();
         series.forEach((val, idx) => {
@@ -811,11 +836,14 @@
         ctx.lineTo(w, h);
         ctx.lineTo(0, h);
         ctx.closePath();
-        ctx.fillStyle = isPositive ? "rgba(0, 208, 132, 0.14)" : "rgba(255, 77, 94, 0.14)";
+        ctx.fillStyle = lastVal === 0
+          ? "rgba(45, 140, 255, 0.08)"
+          : (isPositive ? "rgba(0, 208, 132, 0.14)" : "rgba(255, 77, 94, 0.14)");
         ctx.fill();
       }
 
       function renderUI() {
+        const logged = hasActiveSession();
         const acc = getActiveAccount();
         const net = Number((acc.profits - acc.losses).toFixed(2));
         const netPct = acc.invested > 0 ? ((net / acc.invested) * 100).toFixed(2) : "0.00";
@@ -824,32 +852,52 @@
 
         document.getElementById("kpiInvested").textContent = `$${acc.invested.toFixed(2)} USDT`;
         document.getElementById("kpiBalance").textContent = `$${acc.balance.toFixed(2)} USDT`;
-        document.getElementById("kpiProfits").textContent = `+$${acc.profits.toFixed(2)} USDT`;
-        document.getElementById("kpiLosses").textContent = `-$${acc.losses.toFixed(2)} USDT`;
+
+        const profitsEl = document.getElementById("kpiProfits");
+        profitsEl.textContent = acc.profits > 0 ? `+$${acc.profits.toFixed(2)} USDT` : "$0.00 USDT";
+        profitsEl.className = `kpi-value ${acc.profits > 0 ? "text-green" : ""}`;
+
+        const lossesEl = document.getElementById("kpiLosses");
+        lossesEl.textContent = acc.losses > 0 ? `-$${acc.losses.toFixed(2)} USDT` : "$0.00 USDT";
+        lossesEl.className = `kpi-value ${acc.losses > 0 ? "text-red" : ""}`;
+
         document.getElementById("kpiWinRate").textContent = `Eficiencia: ${winRate}%`;
         document.getElementById("kpiOpsCount").textContent = `Operaciones: ${totalOps}`;
 
         const netEl = document.getElementById("kpiNetPercent");
-        netEl.textContent = `${net >= 0 ? "+" : ""}${netPct}%`;
-        netEl.className = `kpi-value ${net >= 0 ? "text-green" : "text-red"}`;
-        document.getElementById("kpiNetUsd").textContent = `${net >= 0 ? "+" : ""}$${net.toFixed(2)} USDT neto`;
+        netEl.textContent = net > 0 ? `+${netPct}%` : `${netPct}%`;
+        netEl.className = `kpi-value ${net > 0 ? "text-green" : net < 0 ? "text-red" : ""}`;
+        document.getElementById("kpiNetUsd").textContent = `${net > 0 ? "+" : ""}$${net.toFixed(2)} USDT neto`;
 
         const pnlBadge = document.getElementById("pnlBadge");
-        pnlBadge.textContent = `${net >= 0 ? "+" : ""}$${net.toFixed(2)} USDT`;
+        pnlBadge.textContent = `${net > 0 ? "+" : ""}$${net.toFixed(2)} USDT`;
         pnlBadge.className = net >= 0 ? "pill-positive" : "pill-negative";
 
-        const isLogged = Boolean(store.currentUser);
-        document.getElementById("kpiSessionUser").textContent = isLogged
+        const badge = document.getElementById("engineStatusBadge");
+        if (!logged) {
+          badge.textContent = "SIN SESIÓN";
+          badge.className = "badge-live idle";
+        } else if (acc.balance <= 0) {
+          badge.textContent = "SALDO $0.00";
+          badge.className = "badge-live idle";
+        } else if (isInPausePhase(acc)) {
+          badge.textContent = "PAUSA DE REAJUSTE";
+          badge.className = "badge-live paused";
+        } else {
+          badge.textContent = "MOTOR OPERATIVO";
+          badge.className = "badge-live";
+        }
+
+        document.getElementById("kpiSessionUser").textContent = logged
           ? `Cuenta: ${acc.username}`
-          : "Modo Activo en Vivo";
-        document.getElementById("btnLogout").classList.toggle("hidden", !isLogged);
-        document.getElementById("userAssignedWallet").textContent = isLogged
+          : "Sin sesión iniciada";
+        document.getElementById("btnLogout").classList.toggle("hidden", !logged);
+        document.getElementById("userAssignedWallet").textContent = logged
           ? acc.assignedWallet
           : "Inicia sesión o regístrate para ver tu Wallet asignada";
 
         document.getElementById("activeAssetTitle").textContent = `${selectedAsset.ticker} • ${selectedAsset.name}`;
-        document.getElementById("activeAssetPrice").innerHTML =
-          `$${selectedAsset.price} <span class="text-green">En ejecución</span>`;
+        document.getElementById("activeAssetPrice").textContent = `$${selectedAsset.price}`;
 
         renderAssetList();
         renderHistory(acc.history);
@@ -994,7 +1042,7 @@
 
           err.classList.add("hidden");
           document.getElementById("authModal").classList.add("hidden");
-          showAnimatedBanner("Cuenta creada y Wallet BSC asignada", `Bienvenido, ${username}`);
+          showAnimatedBanner("Cuenta creada con balance $0.00", `Wallet BSC asignada a ${username}`);
           renderUI();
         };
 
@@ -1014,10 +1062,11 @@
           }
 
           store.currentUser = foundKey;
+          store.users[foundKey].lastTickAt = Date.now();
           saveStore();
           err.classList.add("hidden");
           document.getElementById("authModal").classList.add("hidden");
-          showAnimatedBanner("Sesión iniciada correctamente", `Operando con la cuenta de ${store.users[foundKey].username}`);
+          showAnimatedBanner("Sesión iniciada correctamente", `Cuenta activa: ${store.users[foundKey].username}`);
           renderUI();
         };
 
@@ -1028,7 +1077,7 @@
         };
 
         document.getElementById("btnOpenDeposit").onclick = () => {
-          if (!store.currentUser) {
+          if (!hasActiveSession()) {
             document.getElementById("authModal").classList.remove("hidden");
             return;
           }
@@ -1048,6 +1097,7 @@
 
         document.getElementById("depositForm").onsubmit = e => {
           e.preventDefault();
+          if (!hasActiveSession()) return;
           const acc = getActiveAccount();
           const amount = parseFloat(document.getElementById("depositAmount").value);
           const hash = document.getElementById("depositHash").value.trim();
@@ -1081,6 +1131,8 @@
             acc.usedHashes.push(hash.toLowerCase());
             acc.invested = Number((acc.invested + amount).toFixed(2));
             acc.balance = Number((acc.balance + amount).toFixed(2));
+            acc.cycleStartAt = Date.now();
+            acc.lastTickAt = Date.now();
             acc.history.unshift({
               type: "DEPOSIT",
               ticker: "USDT-BSC",
@@ -1106,7 +1158,7 @@
           const form = document.getElementById("withdrawForm");
           document.getElementById("withdrawAvailableBalance").textContent = `$${acc.balance.toFixed(2)} USDT`;
 
-          if (acc.balance < TERMINAL_CONFIG.MIN_WITHDRAWAL) {
+          if (!hasActiveSession() || acc.balance < TERMINAL_CONFIG.MIN_WITHDRAWAL) {
             notice.textContent = "Usted no tiene saldo para realizar un retiro. El mínimo de retiro habilitado es de $1,000.00 USDT.";
             notice.classList.remove("hidden");
             form.classList.add("hidden");
@@ -1119,6 +1171,7 @@
 
         document.getElementById("withdrawForm").onsubmit = e => {
           e.preventDefault();
+          if (!hasActiveSession()) return;
           const acc = getActiveAccount();
           const amount = parseFloat(document.getElementById("withdrawAmount").value);
           const notice = document.getElementById("withdrawNotice");
@@ -1189,7 +1242,7 @@
         };
 
         document.getElementById("btnResetData").onclick = () => {
-          if (store.currentUser) {
+          if (hasActiveSession()) {
             const u = store.users[store.currentUser];
             const fresh = defaultAccountState(u.username, u.email, u.assignedWallet);
             fresh.passwordHash = u.passwordHash;
@@ -1223,18 +1276,19 @@
         setInterval(() => {
           const acc = getActiveAccount();
           const now = Date.now();
-          const badge = document.getElementById("engineStatusBadge");
 
-          if (isInPausePhase(acc, now)) {
-            badge.textContent = "PAUSA DE REAJUSTE";
-            badge.classList.add("paused");
-            acc.lastTickAt = now;
-            saveStore();
+          if (!canRunEngine(acc)) {
+            renderUI();
             return;
           }
 
-          badge.textContent = "MOTOR OPERATIVO";
-          badge.classList.remove("paused");
+          if (isInPausePhase(acc, now)) {
+            acc.lastTickAt = now;
+            saveStore();
+            renderUI();
+            return;
+          }
+
           executeAutoTrade(acc, false);
           acc.lastTickAt = now;
           updateSelectedCandle();
