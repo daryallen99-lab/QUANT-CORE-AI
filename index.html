@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantCore AI — Terminal Cuantitativa Multi-Activo</title>
+  <style>
+    :root {
+      --bg-main: #090d14;
+      --bg-panel: #101722;
+      --bg-card: #151e2d;
+      --border: #1f2c40;
+      --text-main: #e8eef7;
+      --text-muted: #8a99b2;
+      --green: #00d084;
+      --red: #ff4d5e;
+      --accent: #2d8cff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
+      padding: 14px;
+    }
+
+    .hidden { display: none !important; }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+
+    /* Barra Superior */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--green), var(--accent));
+      color: #061018; font-weight: 800; display: grid; place-items: center; font-size: 1.2rem;
+    }
+    .brand h1 { font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .subtitle { font-size: 0.78rem; color: var(--text-muted); }
+    .badge-live {
+      font-size: 0.68rem; padding: 3px 8px; border-radius: 999px;
+      background: rgba(0, 208, 132, 0.15); color: var(--green); border: 1px solid rgba(0, 208, 132, 0.35);
+    }
+    .badge-live.paused {
+      background: rgba(255, 193, 7, 0.15); color: #ffc107; border-color: rgba(255, 193, 7, 0.35);
+    }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Botones y Controles */
+    .btn {
+      border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600;
+      font-size: 0.82rem; cursor: pointer; transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--green); color: #05130d; }
+    .btn-secondary { background: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; color: var(--text-main); border: 1px solid var(--border); }
+    .btn-ghost { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(255, 77, 94, 0.18); color: var(--red); border: 1px solid rgba(255, 77, 94, 0.35); }
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
+    .full { width: 100%; }
+
+    .select-control, .input-sm, input {
+      background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 0.82rem;
+    }
+
+    /* Cartel Animado Sin Contador */
+    .animated-banner {
+      display: flex; align-items: center; gap: 12px;
+      background: linear-gradient(90deg, rgba(0, 208, 132, 0.12), rgba(45, 140, 255, 0.12));
+      border: 1px solid rgba(0, 208, 132, 0.35);
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 12px;
+    }
+    .banner-text { display: flex; flex-direction: column; font-size: 0.84rem; }
+    .banner-text span { color: var(--text-muted); font-size: 0.76rem; }
+
+    .spinner {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      border-top-color: var(--green);
+      animation: spin 0.85s linear infinite;
+      flex-shrink: 0;
+    }
+    .spinner.large { width: 38px; height: 38px; border-width: 4px; margin: 0 auto 10px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+    .kpi-card {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .kpi-label { font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; }
+    .kpi-value { font-size: 1.18rem; font-weight: 700; }
+    .kpi-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* Barra de acciones */
+    .action-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+
+    /* Gráficas */
+    .main-grid, .bottom-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px; margin-bottom: 12px;
+    }
+    .panel {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .panel-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .panel-header.wrap { flex-wrap: wrap; }
+    .panel-header h2 { font-size: 0.95rem; }
+    .panel-sub { font-size: 0.8rem; color: var(--text-muted); }
+    canvas { width: 100%; background: #0b1019; border-radius: 8px; display: block; }
+
+    .timeframe-group, .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tf-btn, .chip {
+      background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 8px; font-size: 0.74rem; cursor: pointer;
+    }
+    .tf-btn.active, .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .pill-positive {
+      background: rgba(0, 208, 132, 0.14); color: var(--green);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+    .pill-negative {
+      background: rgba(255, 77, 94, 0.14); color: var(--red);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+
+    /* Listas de activos e historial */
+    .asset-list, .history-feed, .calc-list {
+      max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+    }
+    .asset-item, .history-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; display: flex;
+      justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .history-item { cursor: default; }
+    .asset-item.selected { border-color: var(--accent); }
+    .asset-meta { display: flex; flex-direction: column; }
+    .asset-meta strong { font-size: 0.84rem; }
+    .asset-meta span { font-size: 0.74rem; color: var(--text-muted); }
+    .progress-wrap { width: 90px; height: 6px; background: #0b1019; border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--green); }
+
+    /* Modales */
+    .modal {
+      position: fixed; inset: 0; background: rgba(4, 7, 12, 0.82);
+      display: grid; place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-card {
+      width: 100%; max-width: 440px; background: var(--bg-panel);
+      border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .close-modal { background: none; border: none; color: var(--text-muted); font-size: 1.4rem; cursor: pointer; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .auth-tab {
+      padding: 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text-muted); cursor: pointer;
+    }
+    .auth-tab.active { background: var(--accent); color: #fff; }
+    .form-stack { display: flex; flex-direction: column; gap: 10px; }
+    .form-stack label { display: flex; flex-direction: column; gap: 5px; font-size: 0.8rem; color: var(--text-muted); }
+    .form-error { color: var(--red); font-size: 0.78rem; }
+
+    .strength-meter { height: 5px; background: #0b1019; border-radius: 99px; overflow: hidden; }
+    #strengthBar { height: 100%; width: 0%; transition: width 0.2s ease; }
+
+    .wallet-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; margin-bottom: 12px;
+    }
+    .wallet-label { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 6px; }
+    .wallet-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .wallet-row code { font-size: 0.74rem; word-break: break-all; color: var(--green); }
+
+    .verify-box {
+      text-align: center; padding: 16px; margin-top: 12px;
+      background: var(--bg-card); border-radius: 10px; border: 1px solid var(--border);
+    }
+    .verify-status { font-size: 0.85rem; color: var(--text-main); }
+    .credited-banner {
+      margin-top: 10px; padding: 8px; border-radius: 8px;
+      background: rgba(0, 208, 132, 0.16); color: var(--green); font-weight: 700; font-size: 0.84rem;
+    }
+
+    .balance-summary {
+      display: flex; justify-content: space-between; padding: 10px;
+      background: var(--bg-card); border-radius: 8px; margin-bottom: 10px;
+    }
+
+    /* Vista Limpia para Video */
+    body.clean-mode .action-bar,
+    body.clean-mode .bottom-grid { display: none; }
+  </style>
+</head>
+<body>
+  <!-- Barra Superior -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">Q</div>
+      <div>
+        <h1>QUANTCORE <span class="badge-live" id="engineStatusBadge">MOTOR OPERATIVO</span></h1>
+        <p class="subtitle">Terminal Cuantitativa Multi-Activo</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <select id="strategySelect" class="select-control" title="Perfil operativo">
+        <option value="estable">Perfil: Estable</option>
+        <option value="dinamico" selected>Perfil: Dinámico</option>
+        <option value="impulso">Perfil: Impulso</option>
+      </select>
+      <button id="btnCleanView" class="btn btn-ghost">Vista Limpia</button>
+      <button id="btnAuthModal" class="btn btn-outline">Cuenta / Acceso</button>
+      <button id="btnLogout" class="btn btn-danger hidden">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <!-- Cartel Animado Global (Sin contador visual) -->
+  <div id="animatedBanner" class="animated-banner hidden" role="status" aria-live="polite">
+    <div class="spinner"></div>
+    <div class="banner-text">
+      <strong id="bannerTitle">Ejecutando posición automática</strong>
+      <span id="bannerSubtitle">El motor asigna liquidez y analiza el mercado activo</span>
+    </div>
+  </div>
+
+  <!-- Métricas Principales -->
+  <section class="kpi-grid">
+    <article class="kpi-card">
+      <span class="kpi-label">Capital Invertido</span>
+      <strong class="kpi-value" id="kpiInvested">$25.00 USDT</strong>
+      <small class="kpi-sub">Base mínima: $25.00 USDT</small>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">Balance Acumulado</span>
+      <strong class="kpi-value" id="kpiBalance">$25.00 USDT</strong>
+      <small class="kpi-sub" id="kpiSessionUser">Modo Activo en Vivo</small>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">Ganancias Totales</span>
+      <strong class="kpi-value text-green" id="kpiProfits">+$0.00 USDT</strong>
+      <small class="kpi-sub text-green" id="kpiWinRate">Eficiencia: 0.0%</small>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">Pérdidas Totales</span>
+      <strong class="kpi-value text-red" id="kpiLosses">-$0.00 USDT</strong>
+      <small class="kpi-sub" id="kpiOpsCount">Operaciones: 0</small>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">Rendimiento Neto</span>
+      <strong class="kpi-value text-green" id="kpiNetPercent">+0.00%</strong>
+      <small class="kpi-sub" id="kpiNetUsd">+$0.00 USDT neto</small>
+    </article>
+  </section>
+
+  <!-- Barra de Acciones Financieras -->
+  <section class="action-bar">
+    <button id="btnOpenDeposit" class="btn btn-primary">Depositar USDT (BSC)</button>
+    <button id="btnOpenWithdraw" class="btn btn-secondary">Retirar (Mín. $1,000)</button>
+    <button id="btnOpenAllocCalc" class="btn btn-outline">Calculadora desde 25 USDT</button>
+    <button id="btnExportData" class="btn btn-ghost">Exportar Historial</button>
+    <button id="btnResetData" class="btn btn-ghost">Reiniciar Datos</button>
+  </section>
+
+  <!-- Zona Principal: Gráficas -->
+  <main class="main-grid">
+    <!-- Gráfica 1: Velas y Movimiento del Dinero -->
+    <section class="panel chart-panel">
+      <div class="panel-header">
+        <div>
+          <h2 id="activeAssetTitle">XAU/USD • Oro Spot</h2>
+          <p class="panel-sub" id="activeAssetPrice">$2,642.50 <span class="text-green">+0.42%</span></p>
+        </div>
+        <div class="timeframe-group" id="timeframeGroup">
+          <button class="tf-btn active" data-tf="1m">1m</button>
+          <button class="tf-btn" data-tf="5m">5m</button>
+          <button class="tf-btn" data-tf="15m">15m</button>
+          <button class="tf-btn" data-tf="1D">1D</button>
+          <button class="tf-btn" data-tf="1W">1W</button>
+        </div>
+      </div>
+      <canvas id="candlesCanvas" height="320"></canvas>
+    </section>
+
+    <!-- Gráfica 2: Ganancias y Pérdidas Acumuladas -->
+    <section class="panel chart-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Ganancias y Pérdidas Acumuladas</h2>
+          <p class="panel-sub">Evolución neta consolidada por operación</p>
+        </div>
+        <span class="pill-positive" id="pnlBadge">+$0.00 USDT</span>
+      </div>
+      <canvas id="pnlCanvas" height="320"></canvas>
+    </section>
+  </main>
+
+  <!-- Catálogo de 24 Activos y Bitácora en Vivo -->
+  <section class="bottom-grid">
+    <!-- Cartera Multi-Activo -->
+    <section class="panel">
+      <div class="panel-header wrap">
+        <h2>Cartera Multi-Activo (24 Instrumentos)</h2>
+        <div class="filter-row">
+          <input type="text" id="assetSearch" class="input-sm" placeholder="Buscar activo o ticker..." />
+          <select id="categoryFilter" class="select-control">
+            <option value="all">Todos (24)</option>
+            <option value="metal_energy">Metales y Energía</option>
+            <option value="index_stock">Índices y Acciones</option>
+            <option value="ai_token">Tokens del Motor</option>
+          </select>
+        </div>
+      </div>
+      <div id="assetList" class="asset-list"></div>
+    </section>
+
+    <!-- Historial de Operaciones y Movimientos -->
+    <section class="panel">
+      <div class="panel-header wrap">
+        <h2>Ejecuciones y Movimientos</h2>
+        <div class="filter-row" id="historyFilters">
+          <button class="chip active" data-filter="all">Todos</button>
+          <button class="chip" data-filter="BUY">Compras</button>
+          <button class="chip" data-filter="SELL">Ventas</button>
+          <button class="chip" data-filter="DEPOSIT">Depósitos</button>
+          <button class="chip" data-filter="WITHDRAW">Retiros</button>
+        </div>
+      </div>
+      <div id="historyFeed" class="history-feed"></div>
+    </section>
+  </section>
+
+  <!-- MODAL: Registro e Inicio de Sesión -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="authModalTitle">Acceso a Cuenta</h3>
+        <button class="close-modal" data-close="authModal">&times;</button>
+      </div>
+      <div class="auth-tabs">
+        <button id="tabLogin" class="auth-tab active">Iniciar Sesión</button>
+        <button id="tabRegister" class="auth-tab">Registrarse</button>
+      </div>
+
+      <form id="loginForm" class="form-stack">
+        <label>Usuario o Correo Electrónico
+          <input type="text" id="loginIdentifier" required placeholder="usuario o correo@dominio.com" />
+        </label>
+        <label>Contraseña
+          <input type="password" id="loginPassword" required placeholder="Ingresa tu contraseña" />
+        </label>
+        <p id="loginError" class="form-error hidden"></p>
+        <button type="submit" class="btn btn-primary full">Entrar a la Terminal</button>
+      </form>
+
+      <form id="registerForm" class="form-stack hidden">
+        <label>Nombre de Usuario
+          <input type="text" id="regUsername" required minlength="3" placeholder="Ej. TraderPro" />
+        </label>
+        <label>Correo Electrónico
+          <input type="email" id="regEmail" required placeholder="correo@dominio.com" />
+        </label>
+        <label>Contraseña Segura
+          <input type="password" id="regPassword" required placeholder="Mín. 8 caracteres, mayús., minús., número y símbolo" />
+        </label>
+        <div class="strength-meter"><div id="strengthBar"></div></div>
+        <label>Confirmar Contraseña
+          <input type="password" id="regConfirmPassword" required placeholder="Repite tu contraseña" />
+        </label>
+        <p id="regError" class="form-error hidden"></p>
+        <button type="submit" class="btn btn-primary full">Crear Cuenta y Asignar Wallet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Depósito Binance Smart Chain (BSC) -->
+  <div id="depositModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Depósito USDT — Red Binance Smart Chain (BEP20)</h3>
+        <button class="close-modal" data-close="depositModal">&times;</button>
+      </div>
+
+      <div class="wallet-box">
+        <span class="wallet-label">Tu Wallet BSC Asignada (Fija para tu cuenta):</span>
+        <div class="wallet-row">
+          <code id="userAssignedWallet">Inicia sesión para ver tu Wallet</code>
+          <button type="button" id="btnCopyWallet" class="btn btn-outline btn-sm">Copiar</button>
+        </div>
+        <small id="copyConfirmText" class="text-green hidden">Dirección copiada al portapapeles</small>
+      </div>
+
+      <form id="depositForm" class="form-stack">
+        <label>Monto Exacto Depositado (USDT — Mínimo $25.00)
+          <input type="number" id="depositAmount" step="0.01" min="25" required placeholder="Ej. 25.00" />
+        </label>
+        <label>Hash de Transacción (BSC)
+          <input type="text" id="depositHash" required placeholder="0x..." />
+        </label>
+        <p id="depositError" class="form-error hidden"></p>
+        <button type="submit" class="btn btn-primary full">Validar y Acreditar Depósito</button>
+      </form>
+
+      <div id="bscVerifyOverlay" class="verify-box hidden">
+        <div class="spinner large"></div>
+        <p id="bscVerifyMessage" class="verify-status">Verificando, espera un momento por favor...</p>
+        <p id="bscCreditedBanner" class="credited-banner hidden">Depósito acreditado correctamente</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Retiro (Mínimo $1,000) -->
+  <div id="withdrawModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Solicitud de Retiro (Mínimo $1,000.00 USDT)</h3>
+        <button class="close-modal" data-close="withdrawModal">&times;</button>
+      </div>
+      <div class="balance-summary">
+        <span>Saldo Disponible:</span>
+        <strong id="withdrawAvailableBalance">$0.00 USDT</strong>
+      </div>
+      <p id="withdrawNotice" class="form-error hidden"></p>
+      <form id="withdrawForm" class="form-stack">
+        <label>Monto a Retirar (USDT)
+          <input type="number" id="withdrawAmount" step="0.01" min="1000" required placeholder="1000.00" />
+        </label>
+        <label>Wallet Destino (BEP20)
+          <input type="text" id="withdrawWallet" required placeholder="0x..." />
+        </label>
+        <button type="submit" class="btn btn-primary full">Confirmar Retiro</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Calculadora de Desglose desde 25 USDT -->
+  <div id="calcModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Distribución de Inversión (Desde 25 USDT)</h3>
+        <button class="close-modal" data-close="calcModal">&times;</button>
+      </div>
+      <label class="form-stack">Monto a Evaluar (USDT)
+        <input type="number" id="calcInputAmount" min="25" step="5" value="25" />
+      </label>
+      <div id="calcBreakdownList" class="calc-list" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const TERMINAL_CONFIG = {
+        MIN_INVESTMENT: 25.00,
+        MIN_WITHDRAWAL: 1000.00,
+        ACTIVE_BLOCK_MS: 20 * 60 * 1000,
+        PAUSE_BLOCK_MS: 3 * 60 * 1000,
+        TICK_INTERVAL_MS: 450,
+        BSC_WALLETS: [
+          "0xfaDc8989b805B5606236aa9f0C2D353ac80cB232",
+          "0xf13f74A8cEcd1D847930019e0766673B021FEb91",
+          "0x25Ae7C83A47b003E341Ee16770536cA0b3f0E882"
+        ],
+        ASSETS: [
+          { ticker: "XAU/USD", name: "Oro Spot", category: "metal_energy", weight: 7, price: 2642.50 },
+          { ticker: "USOIL", name: "Petróleo Crudo WTI", category: "metal_energy", weight: 6, price: 71.80 },
+          { ticker: "XAG/USD", name: "Plata Spot", category: "metal_energy", weight: 5, price: 31.45 },
+          { ticker: "XPT/USD", name: "Platino Spot", category: "metal_energy", weight: 4, price: 985.20 },
+          { ticker: "NATGAS", name: "Gas Natural", category: "metal_energy", weight: 4, price: 2.84 },
+          { ticker: "US500", name: "Índice S&P 500", category: "index_stock", weight: 6, price: 5845.00 },
+          { ticker: "NAS100", name: "Índice Nasdaq 100", category: "index_stock", weight: 6, price: 20410.00 },
+          { ticker: "US30", name: "Dow Jones 30", category: "index_stock", weight: 4, price: 42950.00 },
+          { ticker: "NVDA", name: "NVIDIA Corp.", category: "index_stock", weight: 5, price: 138.40 },
+          { ticker: "AAPL", name: "Apple Inc.", category: "index_stock", weight: 4, price: 229.10 },
+          { ticker: "MSFT", name: "Microsoft Corp.", category: "index_stock", weight: 4, price: 424.60 },
+          { ticker: "TSLA", name: "Tesla Inc.", category: "index_stock", weight: 4, price: 258.90 },
+          { ticker: "AMZN", name: "Amazon.com Inc.", category: "index_stock", weight: 4, price: 192.30 },
+          { ticker: "META", name: "Meta Platforms", category: "index_stock", weight: 4, price: 576.80 },
+          { ticker: "QCAI", name: "QuantCore AI", category: "ai_token", weight: 4, price: 4.82 },
+          { ticker: "APXY", name: "Apex Yield Token", category: "ai_token", weight: 4, price: 2.19 },
+          { ticker: "PGTK", name: "PetroGrid Token", category: "ai_token", weight: 3, price: 1.64 },
+          { ticker: "AURV", name: "Aureon Vault", category: "ai_token", weight: 3, price: 8.45 },
+          { ticker: "IPXT", name: "IndexPulse Token", category: "ai_token", weight: 3, price: 3.12 },
+          { ticker: "VFLT", name: "VectorFlow Token", category: "ai_token", weight: 3, price: 1.95 },
+          { ticker: "HYND", name: "HyperNode Token", category: "ai_token", weight: 3, price: 6.30 },
+          { ticker: "ZNED", name: "ZenithEdge Token", category: "ai_token", weight: 3, price: 0.94 },
+          { ticker: "NXLQ", name: "NexaLiquid Token", category: "ai_token", weight: 3, price: 2.75 },
+          { ticker: "TTNQ", name: "TitanQuant Token", category: "ai_token", weight: 4, price: 5.18 }
+        ]
+      };
+
+      const STORAGE_KEY = "qc_terminal_single_v1";
+
+      function defaultAccountState(username = "Visitante", email = "", assignedWallet = "") {
+        const now = Date.now();
+        return {
+          username,
+          email,
+          assignedWallet,
+          invested: 25.00,
+          balance: 25.00,
+          profits: 0.00,
+          losses: 0.00,
+          winsCount: 0,
+          lossesCount: 0,
+          pnlSeries: [0],
+          history: [],
+          usedHashes: [],
+          batchQueue: [],
+          cycleStartAt: now,
+          lastTickAt: now
+        };
+      }
+
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return {
+          users: {},
+          currentUser: null,
+          guest: defaultAccountState()
+        };
+      }
+
+      let store = loadStore();
+      let selectedAsset = TERMINAL_CONFIG.ASSETS[0];
+      let candles = [];
+      let historyFilter = "all";
+      let bannerTimeout = null;
+
+      function saveStore() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      }
+
+      function getActiveAccount() {
+        if (store.currentUser && store.users[store.currentUser]) {
+          return store.users[store.currentUser];
+        }
+        return store.guest;
+      }
+
+      function buildBatchOf20() {
+        const patterns = [
+          { wins: 17, losses: 3 },
+          { wins: 16, losses: 4 },
+          { wins: 18, losses: 2 },
+          { wins: 15, losses: 5 }
+        ];
+        const chosen = patterns[Math.floor(Math.random() * patterns.length)];
+        const queue = [];
+        for (let i = 0; i < chosen.wins; i++) queue.push(true);
+        for (let i = 0; i < chosen.losses; i++) queue.push(false);
+        for (let i = queue.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [queue[i], queue[j]] = [queue[j], queue[i]];
+        }
+        return queue;
+      }
+
+      function randomTradeAmount(isWin, profile = "dinamico") {
+        const r = Math.random();
+        let base;
+        if (r < 0.45) {
+          base = 0.01 + Math.random() * 0.98;
+        } else if (r < 0.85) {
+          base = 1.00 + Math.random() * 6.00;
+        } else {
+          base = 7.00 + Math.random() * 6.00;
+        }
+        const mult = profile === "estable" ? 0.65 : profile === "impulso" ? 1.25 : 1.0;
+        const lossScale = isWin ? 1.0 : 0.55;
+        return Number((base * mult * lossScale).toFixed(2));
+      }
+
+      function showAnimatedBanner(title, subtitle, durationMs = 2600) {
+        const banner = document.getElementById("animatedBanner");
+        document.getElementById("bannerTitle").textContent = title;
+        document.getElementById("bannerSubtitle").textContent = subtitle;
+        banner.classList.remove("hidden");
+        if (bannerTimeout) clearTimeout(bannerTimeout);
+        bannerTimeout = setTimeout(() => {
+          banner.classList.add("hidden");
+        }, durationMs);
+      }
+
+      function isInPausePhase(acc, now = Date.now()) {
+        const fullCycle = TERMINAL_CONFIG.ACTIVE_BLOCK_MS + TERMINAL_CONFIG.PAUSE_BLOCK_MS;
+        const elapsedInCycle = (now - acc.cycleStartAt) % fullCycle;
+        return elapsedInCycle >= TERMINAL_CONFIG.ACTIVE_BLOCK_MS;
+      }
+
+      function executeAutoTrade(acc, silent = false) {
+        if (!acc.batchQueue || acc.batchQueue.length === 0) {
+          acc.batchQueue = buildBatchOf20();
+        }
+        const isWin = acc.batchQueue.shift();
+        const asset = TERMINAL_CONFIG.ASSETS[Math.floor(Math.random() * TERMINAL_CONFIG.ASSETS.length)];
+        const profile = document.getElementById("strategySelect").value;
+        const delta = randomTradeAmount(isWin, profile);
+        const side = Math.random() > 0.45 ? "SELL" : "BUY";
+
+        const pctMove = (isWin ? 1 : -1) * (0.08 + Math.random() * 0.75);
+        asset.price = Number((asset.price * (1 + pctMove / 100)).toFixed(asset.price < 10 ? 4 : 2));
+
+        if (isWin) {
+          acc.balance = Number((acc.balance + delta).toFixed(2));
+          acc.profits = Number((acc.profits + delta).toFixed(2));
+          acc.winsCount += 1;
+        } else {
+          const actualLoss = Math.min(delta, Math.max(0.01, acc.balance * 0.15));
+          acc.balance = Number(Math.max(0, acc.balance - actualLoss).toFixed(2));
+          acc.losses = Number((acc.losses + actualLoss).toFixed(2));
+          acc.lossesCount += 1;
+        }
+
+        const net = Number((acc.profits - acc.losses).toFixed(2));
+        acc.pnlSeries.push(net);
+        if (acc.pnlSeries.length > 80) acc.pnlSeries.shift();
+
+        const signedAmount = isWin ? delta : -delta;
+        const pctImpact = acc.invested > 0 ? ((signedAmount / acc.invested) * 100).toFixed(2) : "0.00";
+
+        acc.history.unshift({
+          type: side,
+          ticker: asset.ticker,
+          name: asset.name,
+          amount: signedAmount,
+          pct: pctImpact,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+        });
+        if (acc.history.length > 60) acc.history.pop();
+
+        if (!silent && Math.random() < 0.22) {
+          if (side === "BUY") {
+            showAnimatedBanner(
+              `Ejecutando compra automática en ${asset.ticker}`,
+              `Asignando capital según comportamiento de mercado`
+            );
+          } else {
+            showAnimatedBanner(
+              `Cerrando venta automática en ${asset.ticker}`,
+              `Consolidando ${signedAmount >= 0 ? "+" : ""}$${signedAmount.toFixed(2)} USDT en balance`
+            );
+          }
+        }
+      }
+
+      function catchUpElapsedActivity() {
+        const acc = getActiveAccount();
+        const now = Date.now();
+        const elapsed = Math.max(0, now - (acc.lastTickAt || now));
+        const catchUpOps = Math.min(40, Math.floor(elapsed / 15000));
+        for (let i = 0; i < catchUpOps; i++) {
+          executeAutoTrade(acc, true);
+        }
+        acc.lastTickAt = now;
+        saveStore();
+      }
+
+      function seedCandles(basePrice) {
+        candles = [];
+        let p = basePrice * 0.985;
+        for (let i = 0; i < 42; i++) {
+          const open = p;
+          const change = (Math.random() - 0.47) * (basePrice * 0.006);
+          const close = open + change;
+          const high = Math.max(open, close) + Math.random() * (basePrice * 0.003);
+          const low = Math.min(open, close) - Math.random() * (basePrice * 0.003);
+          const vol = 20 + Math.random() * 80;
+          candles.push({ open, close, high, low, vol });
+          p = close;
+        }
+      }
+
+      function updateSelectedCandle() {
+        const last = candles[candles.length - 1];
+        const target = selectedAsset.price;
+        const newCandle = {
+          open: last.close,
+          close: target,
+          high: Math.max(last.close, target) * (1 + Math.random() * 0.0015),
+          low: Math.min(last.close, target) * (1 - Math.random() * 0.0015),
+          vol: 25 + Math.random() * 75
+        };
+        candles.push(newCandle);
+        if (candles.length > 48) candles.shift();
+      }
+
+      function drawCandlesChart() {
+        const canvas = document.getElementById("candlesCanvas");
+        const ctx = canvas.getContext("2d");
+        const w = (canvas.width = canvas.clientWidth);
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        if (!candles.length) return;
+        const prices = candles.flatMap(c => [c.high, c.low]);
+        const minP = Math.min(...prices);
+        const maxP = Math.max(...prices);
+        const range = maxP - minP || 1;
+        const chartH = h * 0.72;
+        const volH = h * 0.22;
+        const stepX = w / candles.length;
+
+        ctx.strokeStyle = "#162030";
+        ctx.lineWidth = 1;
+        for (let i = 1; i <= 4; i++) {
+          const y = (chartH / 5) * i;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        candles.forEach((c, idx) => {
+          const x = idx * stepX + stepX * 0.2;
+          const cw = Math.max(3, stepX * 0.6);
+          const isUp = c.close >= c.open;
+          ctx.strokeStyle = isUp ? "#00d084" : "#ff4d5e";
+          ctx.fillStyle = isUp ? "#00d084" : "#ff4d5e";
+
+          const yHigh = chartH - ((c.high - minP) / range) * (chartH - 20) - 10;
+          const yLow = chartH - ((c.low - minP) / range) * (chartH - 20) - 10;
+          const yOpen = chartH - ((c.open - minP) / range) * (chartH - 20) - 10;
+          const yClose = chartH - ((c.close - minP) / range) * (chartH - 20) - 10;
+
+          ctx.beginPath();
+          ctx.moveTo(x + cw / 2, yHigh);
+          ctx.lineTo(x + cw / 2, yLow);
+          ctx.stroke();
+
+          ctx.fillRect(x, Math.min(yOpen, yClose), cw, Math.max(2, Math.abs(yClose - yOpen)));
+
+          ctx.globalAlpha = 0.35;
+          const vh = (c.vol / 100) * volH;
+          ctx.fillRect(x, h - vh, cw, vh);
+          ctx.globalAlpha = 1;
+        });
+
+        ctx.strokeStyle = "#2d8cff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        candles.forEach((c, idx) => {
+          const x = idx * stepX + stepX / 2;
+          const y = chartH - ((c.close - minP) / range) * (chartH - 20) - 10;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      function drawPnlChart(series) {
+        const canvas = document.getElementById("pnlCanvas");
+        const ctx = canvas.getContext("2d");
+        const w = (canvas.width = canvas.clientWidth);
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        if (series.length < 2) return;
+        const minV = Math.min(...series, 0);
+        const maxV = Math.max(...series, 1);
+        const range = maxV - minV || 1;
+        const stepX = w / (series.length - 1);
+
+        const isPositive = series[series.length - 1] >= 0;
+        const stroke = isPositive ? "#00d084" : "#ff4d5e";
+
+        ctx.beginPath();
+        series.forEach((val, idx) => {
+          const x = idx * stepX;
+          const y = h - ((val - minV) / range) * (h - 32) - 16;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fillStyle = isPositive ? "rgba(0, 208, 132, 0.14)" : "rgba(255, 77, 94, 0.14)";
+        ctx.fill();
+      }
+
+      function renderUI() {
+        const acc = getActiveAccount();
+        const net = Number((acc.profits - acc.losses).toFixed(2));
+        const netPct = acc.invested > 0 ? ((net / acc.invested) * 100).toFixed(2) : "0.00";
+        const totalOps = acc.winsCount + acc.lossesCount;
+        const winRate = totalOps > 0 ? ((acc.winsCount / totalOps) * 100).toFixed(1) : "0.0";
+
+        document.getElementById("kpiInvested").textContent = `$${acc.invested.toFixed(2)} USDT`;
+        document.getElementById("kpiBalance").textContent = `$${acc.balance.toFixed(2)} USDT`;
+        document.getElementById("kpiProfits").textContent = `+$${acc.profits.toFixed(2)} USDT`;
+        document.getElementById("kpiLosses").textContent = `-$${acc.losses.toFixed(2)} USDT`;
+        document.getElementById("kpiWinRate").textContent = `Eficiencia: ${winRate}%`;
+        document.getElementById("kpiOpsCount").textContent = `Operaciones: ${totalOps}`;
+
+        const netEl = document.getElementById("kpiNetPercent");
+        netEl.textContent = `${net >= 0 ? "+" : ""}${netPct}%`;
+        netEl.className = `kpi-value ${net >= 0 ? "text-green" : "text-red"}`;
+        document.getElementById("kpiNetUsd").textContent = `${net >= 0 ? "+" : ""}$${net.toFixed(2)} USDT neto`;
+
+        const pnlBadge = document.getElementById("pnlBadge");
+        pnlBadge.textContent = `${net >= 0 ? "+" : ""}$${net.toFixed(2)} USDT`;
+        pnlBadge.className = net >= 0 ? "pill-positive" : "pill-negative";
+
+        const isLogged = Boolean(store.currentUser);
+        document.getElementById("kpiSessionUser").textContent = isLogged
+          ? `Cuenta: ${acc.username}`
+          : "Modo Activo en Vivo";
+        document.getElementById("btnLogout").classList.toggle("hidden", !isLogged);
+        document.getElementById("userAssignedWallet").textContent = isLogged
+          ? acc.assignedWallet
+          : "Inicia sesión o regístrate para ver tu Wallet asignada";
+
+        document.getElementById("activeAssetTitle").textContent = `${selectedAsset.ticker} • ${selectedAsset.name}`;
+        document.getElementById("activeAssetPrice").innerHTML =
+          `$${selectedAsset.price} <span class="text-green">En ejecución</span>`;
+
+        renderAssetList();
+        renderHistory(acc.history);
+        drawCandlesChart();
+        drawPnlChart(acc.pnlSeries);
+      }
+
+      function renderAssetList() {
+        const query = document.getElementById("assetSearch").value.trim().toLowerCase();
+        const cat = document.getElementById("categoryFilter").value;
+        const container = document.getElementById("assetList");
+        container.innerHTML = "";
+
+        TERMINAL_CONFIG.ASSETS.filter(a => {
+          const matchCat = cat === "all" || a.category === cat;
+          const matchQuery = a.ticker.toLowerCase().includes(query) || a.name.toLowerCase().includes(query);
+          return matchCat && matchQuery;
+        }).forEach(asset => {
+          const div = document.createElement("div");
+          div.className = `asset-item ${asset.ticker === selectedAsset.ticker ? "selected" : ""}`;
+          div.innerHTML = `
+            <div class="asset-meta">
+              <strong>${asset.ticker} • ${asset.name}</strong>
+              <span>$${asset.price} • Peso: ${asset.weight}%</span>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-fill" style="width:${Math.min(100, asset.weight * 10)}%"></div>
+            </div>
+          `;
+          div.onclick = () => {
+            selectedAsset = asset;
+            seedCandles(asset.price);
+            renderUI();
+          };
+          container.appendChild(div);
+        });
+      }
+
+      function renderHistory(items) {
+        const container = document.getElementById("historyFeed");
+        container.innerHTML = "";
+        items
+          .filter(it => historyFilter === "all" || it.type === historyFilter)
+          .slice(0, 25)
+          .forEach(it => {
+            const pos = it.amount >= 0;
+            const div = document.createElement("div");
+            div.className = "history-item";
+            div.innerHTML = `
+              <div class="asset-meta">
+                <strong>${it.type} • ${it.ticker}</strong>
+                <span>${it.name} • ${it.time}</span>
+              </div>
+              <strong class="${pos ? "text-green" : "text-red"}">
+                ${pos ? "+" : ""}$${it.amount.toFixed(2)} (${it.pct}%)
+              </strong>
+            `;
+            container.appendChild(div);
+          });
+      }
+
+      function isStrongPassword(pwd) {
+        return (
+          pwd.length >= 8 &&
+          /[A-Z]/.test(pwd) &&
+          /[a-z]/.test(pwd) &&
+          /[0-9]/.test(pwd) &&
+          /[^A-Za-z0-9]/.test(pwd)
+        );
+      }
+
+      function assignRandomFixedWallet() {
+        const pool = TERMINAL_CONFIG.BSC_WALLETS;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function setupEvents() {
+        document.querySelectorAll(".close-modal").forEach(btn => {
+          btn.onclick = () => document.getElementById(btn.dataset.close).classList.add("hidden");
+        });
+
+        document.getElementById("btnAuthModal").onclick = () => {
+          document.getElementById("authModal").classList.remove("hidden");
+        };
+
+        document.getElementById("tabLogin").onclick = () => {
+          document.getElementById("tabLogin").classList.add("active");
+          document.getElementById("tabRegister").classList.remove("active");
+          document.getElementById("loginForm").classList.remove("hidden");
+          document.getElementById("registerForm").classList.add("hidden");
+        };
+
+        document.getElementById("tabRegister").onclick = () => {
+          document.getElementById("tabRegister").classList.add("active");
+          document.getElementById("tabLogin").classList.remove("active");
+          document.getElementById("registerForm").classList.remove("hidden");
+          document.getElementById("loginForm").classList.add("hidden");
+        };
+
+        document.getElementById("regPassword").oninput = e => {
+          const val = e.target.value;
+          const bar = document.getElementById("strengthBar");
+          let score = 0;
+          if (val.length >= 8) score += 25;
+          if (/[A-Z]/.test(val)) score += 25;
+          if (/[0-9]/.test(val)) score += 25;
+          if (/[^A-Za-z0-9]/.test(val)) score += 25;
+          bar.style.width = `${score}%`;
+          bar.style.background = score < 50 ? "#ff4d5e" : score < 100 ? "#ffc107" : "#00d084";
+        };
+
+        document.getElementById("registerForm").onsubmit = e => {
+          e.preventDefault();
+          const username = document.getElementById("regUsername").value.trim();
+          const email = document.getElementById("regEmail").value.trim().toLowerCase();
+          const pwd = document.getElementById("regPassword").value;
+          const confirm = document.getElementById("regConfirmPassword").value;
+          const err = document.getElementById("regError");
+
+          if (!isStrongPassword(pwd)) {
+            err.textContent = "La contraseña debe tener mínimo 8 caracteres, mayúscula, minúscula, número y símbolo.";
+            err.classList.remove("hidden");
+            return;
+          }
+          if (pwd !== confirm) {
+            err.textContent = "Las contraseñas no coinciden.";
+            err.classList.remove("hidden");
+            return;
+          }
+          if (store.users[username.toLowerCase()]) {
+            err.textContent = "Este nombre de usuario ya está registrado.";
+            err.classList.remove("hidden");
+            return;
+          }
+
+          const wallet = assignRandomFixedWallet();
+          const account = defaultAccountState(username, email, wallet);
+          account.passwordHash = btoa(pwd);
+          store.users[username.toLowerCase()] = account;
+          store.currentUser = username.toLowerCase();
+          saveStore();
+
+          err.classList.add("hidden");
+          document.getElementById("authModal").classList.add("hidden");
+          showAnimatedBanner("Cuenta creada y Wallet BSC asignada", `Bienvenido, ${username}`);
+          renderUI();
+        };
+
+        document.getElementById("loginForm").onsubmit = e => {
+          e.preventDefault();
+          const id = document.getElementById("loginIdentifier").value.trim().toLowerCase();
+          const pwd = document.getElementById("loginPassword").value;
+          const err = document.getElementById("loginError");
+
+          const foundKey = Object.keys(store.users).find(
+            k => k === id || store.users[k].email === id
+          );
+          if (!foundKey || store.users[foundKey].passwordHash !== btoa(pwd)) {
+            err.textContent = "Credenciales incorrectas. Verifica tu usuario/correo y contraseña.";
+            err.classList.remove("hidden");
+            return;
+          }
+
+          store.currentUser = foundKey;
+          saveStore();
+          err.classList.add("hidden");
+          document.getElementById("authModal").classList.add("hidden");
+          showAnimatedBanner("Sesión iniciada correctamente", `Operando con la cuenta de ${store.users[foundKey].username}`);
+          renderUI();
+        };
+
+        document.getElementById("btnLogout").onclick = () => {
+          store.currentUser = null;
+          saveStore();
+          renderUI();
+        };
+
+        document.getElementById("btnOpenDeposit").onclick = () => {
+          if (!store.currentUser) {
+            document.getElementById("authModal").classList.remove("hidden");
+            return;
+          }
+          document.getElementById("depositError").classList.add("hidden");
+          document.getElementById("bscVerifyOverlay").classList.add("hidden");
+          document.getElementById("bscCreditedBanner").classList.add("hidden");
+          document.getElementById("depositModal").classList.remove("hidden");
+        };
+
+        document.getElementById("btnCopyWallet").onclick = () => {
+          const w = document.getElementById("userAssignedWallet").textContent;
+          navigator.clipboard?.writeText(w);
+          const ok = document.getElementById("copyConfirmText");
+          ok.classList.remove("hidden");
+          setTimeout(() => ok.classList.add("hidden"), 2500);
+        };
+
+        document.getElementById("depositForm").onsubmit = e => {
+          e.preventDefault();
+          const acc = getActiveAccount();
+          const amount = parseFloat(document.getElementById("depositAmount").value);
+          const hash = document.getElementById("depositHash").value.trim();
+          const err = document.getElementById("depositError");
+
+          const isValidBscHash = /^0x[a-fA-F0-9]{64}$/.test(hash);
+          if (isNaN(amount) || amount < TERMINAL_CONFIG.MIN_INVESTMENT) {
+            err.textContent = "El monto mínimo de depósito es de $25.00 USDT.";
+            err.classList.remove("hidden");
+            return;
+          }
+          if (!isValidBscHash) {
+            err.textContent = "El Hash ingresado no coincide con el formato válido de Binance Smart Chain (0x + 64 caracteres).";
+            err.classList.remove("hidden");
+            return;
+          }
+          if (acc.usedHashes.includes(hash.toLowerCase())) {
+            err.textContent = "Este Hash ya fue registrado anteriormente en esta cuenta.";
+            err.classList.remove("hidden");
+            return;
+          }
+
+          err.classList.add("hidden");
+          const overlay = document.getElementById("bscVerifyOverlay");
+          const credited = document.getElementById("bscCreditedBanner");
+          overlay.classList.remove("hidden");
+          credited.classList.add("hidden");
+
+          setTimeout(() => {
+            credited.classList.remove("hidden");
+            acc.usedHashes.push(hash.toLowerCase());
+            acc.invested = Number((acc.invested + amount).toFixed(2));
+            acc.balance = Number((acc.balance + amount).toFixed(2));
+            acc.history.unshift({
+              type: "DEPOSIT",
+              ticker: "USDT-BSC",
+              name: "Depósito Binance Smart Chain",
+              amount,
+              pct: "100.0",
+              time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            });
+            saveStore();
+            renderUI();
+          }, 2000);
+
+          setTimeout(() => {
+            overlay.classList.add("hidden");
+            document.getElementById("depositForm").reset();
+            document.getElementById("depositModal").classList.add("hidden");
+          }, 12000);
+        };
+
+        document.getElementById("btnOpenWithdraw").onclick = () => {
+          const acc = getActiveAccount();
+          const notice = document.getElementById("withdrawNotice");
+          const form = document.getElementById("withdrawForm");
+          document.getElementById("withdrawAvailableBalance").textContent = `$${acc.balance.toFixed(2)} USDT`;
+
+          if (acc.balance < TERMINAL_CONFIG.MIN_WITHDRAWAL) {
+            notice.textContent = "Usted no tiene saldo para realizar un retiro. El mínimo de retiro habilitado es de $1,000.00 USDT.";
+            notice.classList.remove("hidden");
+            form.classList.add("hidden");
+          } else {
+            notice.classList.add("hidden");
+            form.classList.remove("hidden");
+          }
+          document.getElementById("withdrawModal").classList.remove("hidden");
+        };
+
+        document.getElementById("withdrawForm").onsubmit = e => {
+          e.preventDefault();
+          const acc = getActiveAccount();
+          const amount = parseFloat(document.getElementById("withdrawAmount").value);
+          const notice = document.getElementById("withdrawNotice");
+
+          if (isNaN(amount) || amount < TERMINAL_CONFIG.MIN_WITHDRAWAL || amount > acc.balance) {
+            notice.textContent = "Monto inválido. Debe ser mínimo $1,000.00 USDT y no superar tu saldo disponible.";
+            notice.classList.remove("hidden");
+            return;
+          }
+
+          acc.balance = Number((acc.balance - amount).toFixed(2));
+          acc.history.unshift({
+            type: "WITHDRAW",
+            ticker: "USDT-BSC",
+            name: "Retiro Procesado",
+            amount: -amount,
+            pct: "0.00",
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+          saveStore();
+          document.getElementById("withdrawModal").classList.add("hidden");
+          showAnimatedBanner("Solicitud de retiro procesada", `Monto retirado: $${amount.toFixed(2)} USDT`);
+          renderUI();
+        };
+
+        document.getElementById("btnOpenAllocCalc").onclick = () => {
+          renderCalcBreakdown(25);
+          document.getElementById("calcModal").classList.remove("hidden");
+        };
+        document.getElementById("calcInputAmount").oninput = e => {
+          const val = Math.max(25, parseFloat(e.target.value) || 25);
+          renderCalcBreakdown(val);
+        };
+
+        document.getElementById("assetSearch").oninput = renderAssetList;
+        document.getElementById("categoryFilter").onchange = renderAssetList;
+        document.querySelectorAll("#historyFilters .chip").forEach(btn => {
+          btn.onclick = () => {
+            document.querySelectorAll("#historyFilters .chip").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            historyFilter = btn.dataset.filter;
+            renderHistory(getActiveAccount().history);
+          };
+        });
+
+        document.querySelectorAll(".tf-btn").forEach(btn => {
+          btn.onclick = () => {
+            document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            seedCandles(selectedAsset.price);
+            drawCandlesChart();
+          };
+        });
+
+        document.getElementById("btnCleanView").onclick = () => {
+          document.body.classList.toggle("clean-mode");
+          renderUI();
+        };
+
+        document.getElementById("btnExportData").onclick = () => {
+          const blob = new Blob([JSON.stringify(getActiveAccount(), null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "historial_terminal.json";
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+
+        document.getElementById("btnResetData").onclick = () => {
+          if (store.currentUser) {
+            const u = store.users[store.currentUser];
+            const fresh = defaultAccountState(u.username, u.email, u.assignedWallet);
+            fresh.passwordHash = u.passwordHash;
+            store.users[store.currentUser] = fresh;
+          } else {
+            store.guest = defaultAccountState();
+          }
+          saveStore();
+          renderUI();
+        };
+      }
+
+      function renderCalcBreakdown(total) {
+        const list = document.getElementById("calcBreakdownList");
+        list.innerHTML = "";
+        TERMINAL_CONFIG.ASSETS.forEach(a => {
+          const part = ((total * a.weight) / 100).toFixed(2);
+          const row = document.createElement("div");
+          row.className = "history-item";
+          row.innerHTML = `<span>${a.ticker} (${a.weight}%)</span><strong>$${part} USDT</strong>`;
+          list.appendChild(row);
+        });
+      }
+
+      function startEngineLoop() {
+        seedCandles(selectedAsset.price);
+        catchUpElapsedActivity();
+        setupEvents();
+        renderUI();
+
+        setInterval(() => {
+          const acc = getActiveAccount();
+          const now = Date.now();
+          const badge = document.getElementById("engineStatusBadge");
+
+          if (isInPausePhase(acc, now)) {
+            badge.textContent = "PAUSA DE REAJUSTE";
+            badge.classList.add("paused");
+            acc.lastTickAt = now;
+            saveStore();
+            return;
+          }
+
+          badge.textContent = "MOTOR OPERATIVO";
+          badge.classList.remove("paused");
+          executeAutoTrade(acc, false);
+          acc.lastTickAt = now;
+          updateSelectedCandle();
+          saveStore();
+          renderUI();
+        }, TERMINAL_CONFIG.TICK_INTERVAL_MS);
+      }
+
+      window.addEventListener("DOMContentLoaded", startEngineLoop);
+    })();
+  </script>
+</body>
+</html>
