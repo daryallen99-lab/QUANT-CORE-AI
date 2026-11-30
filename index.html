@@ -68,9 +68,10 @@
     /* Botones y Controles */
     .btn {
       border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600;
-      font-size: 0.82rem; cursor: pointer; transition: opacity 0.15s ease;
+      font-size: 0.82rem; cursor: pointer; transition: opacity 0.15s ease, transform 0.12s ease;
     }
-    .btn:hover { opacity: 0.9; }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--green); color: #05130d; }
     .btn-secondary { background: var(--accent); color: #fff; }
     .btn-outline { background: transparent; color: var(--text-main); border: 1px solid var(--border); }
@@ -84,19 +85,118 @@
       border-radius: 8px; padding: 8px 10px; font-size: 0.82rem;
     }
 
-    /* Panel de Control Operativo (Tamaño de Posición, Prioridad y Racha) */
+    /* Panel de Saldo Disponible y Retiros */
+    .available-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(16, 23, 34, 0.98), rgba(21, 30, 45, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .available-panel.withdraw-flash {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.22);
+    }
+    .avail-main { display: flex; flex-direction: column; gap: 4px; }
+    .avail-tag { font-size: 0.74rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.4px; }
+    .avail-amount { font-size: 1.55rem; font-weight: 800; color: var(--green); }
+    .avail-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .avail-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      align-items: center;
+    }
+    .avail-mini {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .avail-mini span { font-size: 0.7rem; color: var(--text-muted); }
+    .avail-mini strong { font-size: 0.88rem; }
+    .avail-goal { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+    .avail-goal-row { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-muted); }
+    .goal-bar { width: 100%; height: 8px; background: #0b1019; border-radius: 999px; overflow: hidden; }
+    .goal-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.25s ease; }
+
+    /* Panel Interactivo de Capital por Operación, Prioridad y Racha */
     .trade-controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .trade-top-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
     }
+    .trade-interactive-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .preset-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .preset-btn {
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .slider-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 190px;
+      flex: 1;
+      max-width: 280px;
+    }
+    .slider-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+      cursor: pointer;
+      padding: 0;
+      background: transparent;
+      border: none;
+    }
+    .position-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .position-preview strong { color: var(--text-main); }
+
     .control-group {
       display: flex;
       flex-wrap: wrap;
@@ -219,6 +319,10 @@
       justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
     }
     .history-item { cursor: default; }
+    .history-item.withdraw-item {
+      border-left: 3px solid var(--amber);
+      background: rgba(255, 193, 7, 0.05);
+    }
     .asset-item.selected { border-color: var(--accent); }
     .asset-meta { display: flex; flex-direction: column; gap: 2px; }
     .asset-meta strong { font-size: 0.84rem; }
@@ -274,8 +378,24 @@
       display: flex; justify-content: space-between; padding: 10px;
       background: var(--bg-card); border-radius: 8px; margin-bottom: 10px;
     }
+    .withdraw-preview-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+    .withdraw-preview-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
     /* Vista Limpia para Video */
+    body.clean-mode .available-panel,
     body.clean-mode .action-bar,
     body.clean-mode .bottom-grid { display: none; }
   </style>
@@ -303,52 +423,101 @@
     </div>
   </header>
 
-  <!-- Barra de Control de Posición, Prioridad y Resumen de Bloque -->
-  <section class="trade-controls-bar">
-    <div class="control-group">
-      <span class="control-label">Capital por Operación:</span>
-      <select id="tradeSizeMode" class="select-control" title="Modo de asignación por operación">
-        <option value="fixed_5">$5.00 USDT</option>
-        <option value="fixed_10" selected>$10.00 USDT</option>
-        <option value="fixed_25">$25.00 USDT</option>
-        <option value="fixed_50">$50.00 USDT</option>
-        <option value="pct_10">10% del Balance</option>
-        <option value="pct_25">25% del Balance</option>
-        <option value="custom">Monto Libre (USDT)</option>
-      </select>
-      <input
-        type="number"
-        id="customTradeAmount"
-        class="input-sm hidden"
-        min="1"
-        step="1"
-        value="15"
-        style="width: 105px;"
-        placeholder="USDT"
-      />
-
-      <span class="control-label" style="margin-left: 6px;">Prioridad:</span>
-      <select id="priorityCategory" class="select-control" title="Enfoque de cartera">
-        <option value="balanced" selected>Balanceada (24 Activos)</option>
-        <option value="metal_energy">Metales y Energía</option>
-        <option value="index_stock">Índices y Acciones</option>
-        <option value="ai_token">Tokens del Motor</option>
-      </select>
+  <!-- Panel Dedicado de Saldo Disponible y Retiros -->
+  <section class="available-panel" id="availableBalancePanel">
+    <div class="avail-main">
+      <span class="avail-tag">Saldo Disponible Actual</span>
+      <strong class="avail-amount" id="availMainAmount">$0.00 USDT</strong>
+      <span class="avail-sub" id="availStatusSub">Disponible para operación y retiro desde $350.00 USDT</span>
     </div>
 
-    <div class="control-group">
-      <div id="pauseStateBanner" class="pause-notice hidden">
-        Motor en pausa de reajuste de mercado (ciclo de descanso activo)
+    <div class="avail-breakdown">
+      <div class="avail-mini">
+        <span>Capital Depositado</span>
+        <strong id="availDeposited">$0.00</strong>
       </div>
-      <div id="insufficientSizeNotice" class="insufficient-notice hidden">
-        Monto ajustado al saldo disponible
+      <div class="avail-mini">
+        <span>Ganancia Neta</span>
+        <strong id="availNetPnl">$0.00</strong>
       </div>
-      <div class="streak-pill" title="Resumen del bloque operativo actual">
-        <span>Bloque actual:</span>
-        <strong class="text-green" id="blockWins">0 Positivas</strong>
-        <span>/</span>
-        <strong class="text-red" id="blockLosses">0 Negativas</strong>
-        <span id="streakBadge" class="text-muted">• Racha: 0</span>
+      <div class="avail-mini">
+        <span>Total Retirado</span>
+        <strong class="text-amber" id="availWithdrawn">$0.00</strong>
+      </div>
+    </div>
+
+    <div class="avail-goal">
+      <div class="avail-goal-row">
+        <span>Progreso al mínimo de retiro ($350.00)</span>
+        <strong id="withdrawGoalText">0.0%</strong>
+      </div>
+      <div class="goal-bar">
+        <div class="goal-fill" id="withdrawGoalBar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel Interactivo de Capital por Operación, Prioridad y Racha -->
+  <section class="trade-controls-bar">
+    <div class="trade-top-row">
+      <div class="control-group">
+        <span class="control-label">Prioridad de Cartera:</span>
+        <select id="priorityCategory" class="select-control" title="Enfoque de cartera">
+          <option value="balanced" selected>Balanceada (24 Activos)</option>
+          <option value="metal_energy">Metales y Energía</option>
+          <option value="index_stock">Índices y Acciones</option>
+          <option value="ai_token">Tokens del Motor</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <div id="pauseStateBanner" class="pause-notice hidden">
+          Motor en pausa de reajuste de mercado (ciclo de descanso activo)
+        </div>
+        <div id="insufficientSizeNotice" class="insufficient-notice hidden">
+          Monto ajustado al saldo disponible
+        </div>
+        <div class="streak-pill" title="Resumen del bloque operativo actual">
+          <span>Bloque actual:</span>
+          <strong class="text-green" id="blockWins">0 Positivas</strong>
+          <span>/</span>
+          <strong class="text-red" id="blockLosses">0 Negativas</strong>
+          <span id="streakBadge" class="text-muted">• Racha: 0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="trade-interactive-row">
+      <div class="preset-pills" id="tradePresetPills">
+        <span class="control-label">Monto por Operación:</span>
+        <button type="button" class="preset-btn" data-preset="fixed_2">$2</button>
+        <button type="button" class="preset-btn active" data-preset="fixed_5">$5</button>
+        <button type="button" class="preset-btn" data-preset="fixed_10">$10</button>
+        <button type="button" class="preset-btn" data-preset="fixed_25">$25</button>
+        <button type="button" class="preset-btn" data-preset="pct_5">5%</button>
+        <button type="button" class="preset-btn" data-preset="pct_15">15%</button>
+        <button type="button" class="preset-btn" data-preset="custom">Personalizado</button>
+        <input
+          type="number"
+          id="customTradeAmount"
+          class="input-sm"
+          min="1"
+          max="10000"
+          step="1"
+          value="5"
+          style="width: 92px;"
+          title="Monto en USDT por operación"
+        />
+      </div>
+
+      <div class="slider-box">
+        <input type="range" id="tradeSizeSlider" min="1" max="100" step="1" value="5" title="Ajuste rápido en USDT" />
+      </div>
+
+      <div class="position-preview">
+        <span>Posición efectiva: <strong id="previewEffectiveSize">$5.00</strong></span>
+        <span>Unidades est. (<span id="previewTicker">XAU/USD</span>): <strong id="previewUnits">0.0019</strong></span>
+        <span>Rango op.: <strong id="previewRange">+$0.01 a +$0.09</strong></span>
       </div>
     </div>
   </section>
@@ -566,7 +735,7 @@
       </div>
       <div class="balance-summary">
         <span>Saldo Disponible:</span>
-        <strong id="withdrawAvailableBalance">$0.00 USDT</strong>
+        <strong class="text-green" id="withdrawAvailableBalance">$0.00 USDT</strong>
       </div>
       <p id="withdrawNotice" class="form-error hidden"></p>
       <form id="withdrawForm" class="form-stack">
@@ -585,7 +754,23 @@
         <label>Dirección de Wallet Destino
           <input type="text" id="withdrawWallet" required placeholder="Ingresa la dirección de destino" />
         </label>
-        <button type="submit" class="btn btn-primary full">Confirmar Retiro</button>
+
+        <div class="withdraw-preview-box">
+          <div class="withdraw-preview-row">
+            <span>Saldo actual disponible:</span>
+            <strong id="prevWithdrawCurrent">$0.00 USDT</strong>
+          </div>
+          <div class="withdraw-preview-row">
+            <span>Descuento por retiro:</span>
+            <strong class="text-red" id="prevWithdrawDeduction">-$0.00 USDT</strong>
+          </div>
+          <div class="withdraw-preview-row">
+            <span>Saldo disponible restante:</span>
+            <strong class="text-amber" id="prevWithdrawAfter">$0.00 USDT</strong>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary full">Confirmar Retiro y Descontar Saldo</button>
       </form>
     </div>
   </div>
@@ -611,7 +796,7 @@
         MIN_WITHDRAWAL: 350.00,
         ACTIVE_BLOCK_MS: 20 * 60 * 1000,
         PAUSE_BLOCK_MS: 3 * 60 * 1000,
-        TICK_INTERVAL_MS: 3200,
+        TICK_INTERVAL_MS: 3500,
         BSC_WALLETS: [
           "0xfaDc8989b805B5606236aa9f0C2D353ac80cB232",
           "0xf13f74A8cEcd1D847930019e0766673B021FEb91",
@@ -645,7 +830,7 @@
         ]
       };
 
-      const STORAGE_KEY = "qc_terminal_final_v1";
+      const STORAGE_KEY = "qc_terminal_v3";
 
       function defaultAccountState(username = "Visitante", email = "", assignedWallet = "") {
         const now = Date.now();
@@ -655,6 +840,7 @@
           assignedWallet,
           invested: 0.00,
           balance: 0.00,
+          withdrawnTotal: 0.00,
           profits: 0.00,
           losses: 0.00,
           winsCount: 0,
@@ -685,6 +871,7 @@
 
       let store = loadStore();
       let selectedAsset = TERMINAL_CONFIG.ASSETS[0];
+      let activePreset = "fixed_5";
       let candles = [];
       let historyFilter = "all";
       let bannerTimeout = null;
@@ -701,6 +888,7 @@
       function getActiveAccount() {
         if (hasActiveSession()) {
           const acc = store.users[store.currentUser];
+          acc.withdrawnTotal = acc.withdrawnTotal || 0;
           acc.blockWins = acc.blockWins || 0;
           acc.blockLosses = acc.blockLosses || 0;
           acc.currentStreak = acc.currentStreak || 0;
@@ -714,23 +902,21 @@
       }
 
       function getDesiredPositionSize(balance) {
-        const mode = document.getElementById("tradeSizeMode").value;
-        let requested = 10;
+        const customVal = Math.max(1, parseFloat(document.getElementById("customTradeAmount").value) || 5);
+        let requested = customVal;
 
-        if (mode === "fixed_5") requested = 5;
-        else if (mode === "fixed_10") requested = 10;
-        else if (mode === "fixed_25") requested = 25;
-        else if (mode === "fixed_50") requested = 50;
-        else if (mode === "pct_10") requested = balance * 0.10;
-        else if (mode === "pct_25") requested = balance * 0.25;
-        else if (mode === "custom") {
-          requested = Math.max(1, parseFloat(document.getElementById("customTradeAmount").value) || 1);
-        }
+        if (activePreset === "fixed_2") requested = 2;
+        else if (activePreset === "fixed_5") requested = 5;
+        else if (activePreset === "fixed_10") requested = 10;
+        else if (activePreset === "fixed_25") requested = 25;
+        else if (activePreset === "pct_5") requested = balance > 0 ? balance * 0.05 : customVal;
+        else if (activePreset === "pct_15") requested = balance > 0 ? balance * 0.15 : customVal;
 
         const isAdjusted = balance > 0 && requested > balance;
         const effective = balance > 0 ? Math.min(requested, balance) : requested;
         return {
-          effective: Number(effective.toFixed(2)),
+          requested: Number(requested.toFixed(2)),
+          effective: Number(Math.max(0.01, effective).toFixed(2)),
           isAdjusted
         };
       }
@@ -768,24 +954,24 @@
         return queue;
       }
 
-      // Resultados proporcionales al tamaño de posición seleccionado y realistas
-      function calculateProportionalDelta(isWin, positionSize, balance, profile = "dinamico") {
+      // Ganancias pausadas y realistas, escalando suavemente según el tamaño de posición
+      function calculatePausedDelta(isWin, positionSize, balance, profile = "dinamico") {
         const r = Math.random();
         let pctReturn;
 
-        if (r < 0.65) {
-          pctReturn = 0.008 + Math.random() * 0.022; // 0.8% a 3.0% de la posición
-        } else if (r < 0.92) {
-          pctReturn = 0.030 + Math.random() * 0.045; // 3.0% a 7.5% de la posición
+        if (r < 0.72) {
+          pctReturn = 0.0025 + Math.random() * 0.0095; // 0.25% a 1.20%
+        } else if (r < 0.94) {
+          pctReturn = 0.0120 + Math.random() * 0.0180; // 1.20% a 3.00%
         } else {
-          pctReturn = 0.075 + Math.random() * 0.045; // 7.5% a 12.0% de la posición
+          pctReturn = 0.0300 + Math.random() * 0.0250; // 3.00% a 5.50%
         }
 
-        const profileMult = profile === "estable" ? 0.72 : profile === "impulso" ? 1.28 : 1.0;
-        const sideMult = isWin ? 1.0 : 0.75;
+        const profileMult = profile === "estable" ? 0.65 : profile === "impulso" ? 1.20 : 1.0;
+        const sideMult = isWin ? 1.0 : 0.78;
         const rawDelta = positionSize * pctReturn * profileMult * sideMult;
-        const maxAllowed = Math.max(0.15, balance * 0.12);
-        return Number(Math.min(Math.max(0.01, rawDelta), maxAllowed).toFixed(2));
+        const maxPerTick = Math.max(0.08, balance * 0.045);
+        return Number(Math.min(Math.max(0.01, rawDelta), maxPerTick).toFixed(2));
       }
 
       function formatUnits(units) {
@@ -822,10 +1008,10 @@
         const profile = document.getElementById("strategySelect").value;
         const { effective: positionSize } = getDesiredPositionSize(acc.balance);
         const unitsBought = positionSize / asset.price;
-        const delta = calculateProportionalDelta(isWin, positionSize, acc.balance, profile);
+        const delta = calculatePausedDelta(isWin, positionSize, acc.balance, profile);
         const side = Math.random() > 0.48 ? "SELL" : "BUY";
 
-        const pctMove = (isWin ? 1 : -1) * (0.04 + Math.random() * 0.35);
+        const pctMove = (isWin ? 1 : -1) * (0.03 + Math.random() * 0.25);
         asset.price = Number((asset.price * (1 + pctMove / 100)).toFixed(asset.price < 10 ? 4 : 2));
 
         if (isWin) {
@@ -862,7 +1048,7 @@
         });
         if (acc.history.length > 60) acc.history.pop();
 
-        if (!silent && Math.random() < 0.22) {
+        if (!silent && Math.random() < 0.2) {
           if (side === "BUY") {
             showAnimatedBanner(
               `Compra automática: ${formatUnits(unitsBought)} ${asset.ticker} ($${positionSize.toFixed(2)})`,
@@ -887,7 +1073,7 @@
         }
         const now = Date.now();
         const elapsed = Math.max(0, now - (acc.lastTickAt || now));
-        const catchUpOps = Math.min(20, Math.floor(elapsed / 30000));
+        const catchUpOps = Math.min(15, Math.floor(elapsed / 35000));
         for (let i = 0; i < catchUpOps; i++) {
           executeAutoTrade(acc, true);
         }
@@ -1024,6 +1210,16 @@
         ctx.fill();
       }
 
+      function updateWithdrawPreview(balance) {
+        const rawAmount = parseFloat(document.getElementById("withdrawAmount").value) || 0;
+        const deduction = Math.min(Math.max(0, rawAmount), balance);
+        const remaining = Math.max(0, balance - deduction);
+
+        document.getElementById("prevWithdrawCurrent").textContent = `$${balance.toFixed(2)} USDT`;
+        document.getElementById("prevWithdrawDeduction").textContent = `-$${deduction.toFixed(2)} USDT`;
+        document.getElementById("prevWithdrawAfter").textContent = `$${remaining.toFixed(2)} USDT`;
+      }
+
       function renderUI() {
         const logged = hasActiveSession();
         const acc = getActiveAccount();
@@ -1032,6 +1228,22 @@
         const totalOps = acc.winsCount + acc.lossesCount;
         const winRate = totalOps > 0 ? ((acc.winsCount / totalOps) * 100).toFixed(1) : "0.0";
 
+        // Panel dedicado de Saldo Disponible
+        document.getElementById("availMainAmount").textContent = `$${acc.balance.toFixed(2)} USDT`;
+        document.getElementById("availDeposited").textContent = `$${acc.invested.toFixed(2)}`;
+        const availNetEl = document.getElementById("availNetPnl");
+        availNetEl.textContent = `${net >= 0 ? "+" : ""}$${net.toFixed(2)}`;
+        availNetEl.className = net >= 0 ? "text-green" : "text-red";
+        document.getElementById("availWithdrawn").textContent = `-$${acc.withdrawnTotal.toFixed(2)}`;
+
+        const goalPct = Math.min(100, (acc.balance / TERMINAL_CONFIG.MIN_WITHDRAWAL) * 100);
+        document.getElementById("withdrawGoalText").textContent = `${goalPct.toFixed(1)}%`;
+        document.getElementById("withdrawGoalBar").style.width = `${goalPct}%`;
+        document.getElementById("availStatusSub").textContent = acc.balance >= TERMINAL_CONFIG.MIN_WITHDRAWAL
+          ? "Mínimo de $350.00 USDT alcanzado • Listo para retirar"
+          : `Faltan $${Math.max(0, TERMINAL_CONFIG.MIN_WITHDRAWAL - acc.balance).toFixed(2)} USDT para el mínimo de retiro ($350.00)`;
+
+        // KPIs principales
         document.getElementById("kpiInvested").textContent = `$${acc.invested.toFixed(2)} USDT`;
         document.getElementById("kpiBalance").textContent = `$${acc.balance.toFixed(2)} USDT`;
 
@@ -1070,11 +1282,20 @@
           streakEl.className = "text-muted";
         }
 
-        // Aviso de saldo insuficiente para el tamaño de posición seleccionado
+        // Vista previa interactiva del tamaño de posición
         const sizeInfo = getDesiredPositionSize(acc.balance);
+        const estUnits = sizeInfo.effective / selectedAsset.price;
+        const minGain = Math.max(0.01, sizeInfo.effective * 0.0025).toFixed(2);
+        const maxGain = Math.max(0.02, sizeInfo.effective * 0.0300).toFixed(2);
+
+        document.getElementById("previewEffectiveSize").textContent = `$${sizeInfo.effective.toFixed(2)} USDT`;
+        document.getElementById("previewTicker").textContent = selectedAsset.ticker;
+        document.getElementById("previewUnits").textContent = formatUnits(estUnits);
+        document.getElementById("previewRange").textContent = `+$${minGain} a +$${maxGain}`;
+
         const insuffEl = document.getElementById("insufficientSizeNotice");
         if (logged && acc.balance > 0 && sizeInfo.isAdjusted) {
-          insuffEl.textContent = `Saldo insuficiente para el monto elegido • Operando con $${sizeInfo.effective.toFixed(2)} USDT`;
+          insuffEl.textContent = `Saldo insuficiente para $${sizeInfo.requested.toFixed(2)} • Operando con $${sizeInfo.effective.toFixed(2)} USDT`;
           insuffEl.classList.remove("hidden");
         } else {
           insuffEl.classList.add("hidden");
@@ -1168,15 +1389,19 @@
           .filter(it => historyFilter === "all" || it.type === historyFilter)
           .slice(0, 25)
           .forEach(it => {
+            const isWithdraw = it.type === "WITHDRAW";
             const pos = it.amount >= 0;
             const div = document.createElement("div");
-            div.className = "history-item";
+            div.className = `history-item ${isWithdraw ? "withdraw-item" : ""}`;
 
             const subLine = it.units
               ? `${it.units} ${it.ticker} ($${it.allocated} USDT) • ${it.time}`
               : `${it.name} • ${it.time}`;
 
             const extraDetail = it.detail ? `<small>${it.detail}</small>` : "";
+            const amountLabel = isWithdraw
+              ? `-$${Math.abs(it.amount).toFixed(2)} descontados`
+              : `${pos ? "+" : ""}$${Math.abs(it.amount).toFixed(2)} (${it.pct}%)`;
 
             div.innerHTML = `
               <div class="asset-meta">
@@ -1184,8 +1409,8 @@
                 <span>${subLine}</span>
               </div>
               <div class="history-right">
-                <strong class="${pos ? "text-green" : "text-red"}">
-                  ${pos ? "+" : ""}$${Math.abs(it.amount).toFixed(2)} (${it.pct}%)
+                <strong class="${isWithdraw ? "text-amber" : (pos ? "text-green" : "text-red")}">
+                  ${amountLabel}
                 </strong>
                 ${extraDetail}
               </div>
@@ -1209,18 +1434,52 @@
         return pool[Math.floor(Math.random() * pool.length)];
       }
 
+      function setPresetActive(presetKey) {
+        activePreset = presetKey;
+        document.querySelectorAll("#tradePresetPills .preset-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.preset === presetKey);
+        });
+
+        const customInput = document.getElementById("customTradeAmount");
+        const slider = document.getElementById("tradeSizeSlider");
+        if (presetKey === "fixed_2") { customInput.value = 2; slider.value = 2; }
+        else if (presetKey === "fixed_5") { customInput.value = 5; slider.value = 5; }
+        else if (presetKey === "fixed_10") { customInput.value = 10; slider.value = 10; }
+        else if (presetKey === "fixed_25") { customInput.value = 25; slider.value = 25; }
+
+        renderUI();
+      }
+
       function setupEvents() {
         document.querySelectorAll(".close-modal").forEach(btn => {
           btn.onclick = () => document.getElementById(btn.dataset.close).classList.add("hidden");
         });
 
-        document.getElementById("tradeSizeMode").onchange = e => {
-          const customInput = document.getElementById("customTradeAmount");
-          customInput.classList.toggle("hidden", e.target.value !== "custom");
+        document.querySelectorAll("#tradePresetPills .preset-btn").forEach(btn => {
+          btn.onclick = () => setPresetActive(btn.dataset.preset);
+        });
+
+        document.getElementById("customTradeAmount").oninput = e => {
+          const val = Math.max(1, parseFloat(e.target.value) || 1);
+          activePreset = "custom";
+          document.querySelectorAll("#tradePresetPills .preset-btn").forEach(b => {
+            b.classList.toggle("active", b.dataset.preset === "custom");
+          });
+          document.getElementById("tradeSizeSlider").value = Math.min(100, val);
           renderUI();
         };
 
-        document.getElementById("customTradeAmount").oninput = () => renderUI();
+        document.getElementById("tradeSizeSlider").oninput = e => {
+          const val = parseFloat(e.target.value) || 1;
+          activePreset = "custom";
+          document.querySelectorAll("#tradePresetPills .preset-btn").forEach(b => {
+            b.classList.toggle("active", b.dataset.preset === "custom");
+          });
+          document.getElementById("customTradeAmount").value = val;
+          renderUI();
+        };
+
+        document.getElementById("priorityCategory").onchange = () => renderUI();
 
         document.getElementById("btnAuthModal").onclick = () => {
           document.getElementById("authModal").classList.remove("hidden");
@@ -1401,6 +1660,7 @@
           const notice = document.getElementById("withdrawNotice");
           const form = document.getElementById("withdrawForm");
           document.getElementById("withdrawAvailableBalance").textContent = `$${acc.balance.toFixed(2)} USDT`;
+          updateWithdrawPreview(acc.balance);
 
           if (!hasActiveSession() || acc.balance < TERMINAL_CONFIG.MIN_WITHDRAWAL) {
             notice.textContent = "Usted no tiene saldo para realizar un retiro. El mínimo de retiro habilitado es de $350.00 USDT.";
@@ -1411,6 +1671,10 @@
             form.classList.remove("hidden");
           }
           document.getElementById("withdrawModal").classList.remove("hidden");
+        };
+
+        document.getElementById("withdrawAmount").oninput = () => {
+          updateWithdrawPreview(getActiveAccount().balance);
         };
 
         document.getElementById("withdrawForm").onsubmit = e => {
@@ -1434,19 +1698,28 @@
           }
 
           acc.balance = Number((acc.balance - amount).toFixed(2));
+          acc.withdrawnTotal = Number((acc.withdrawnTotal + amount).toFixed(2));
           acc.history.unshift({
             type: "WITHDRAW",
             ticker: coin,
             name: `Retiro en ${coin}`,
             amount: -amount,
             pct: "0.00",
-            detail: `Destino: ${walletDest.slice(0, 8)}...${walletDest.slice(-6)}`,
+            detail: `Descuento aplicado • Restante: $${acc.balance.toFixed(2)} • ${walletDest.slice(0, 8)}...${walletDest.slice(-6)}`,
             time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           });
           saveStore();
           document.getElementById("withdrawForm").reset();
           document.getElementById("withdrawModal").classList.add("hidden");
-          showAnimatedBanner(`Retiro en ${coin} procesado`, `Monto enviado: $${amount.toFixed(2)} USDT`);
+
+          const availPanel = document.getElementById("availableBalancePanel");
+          availPanel.classList.add("withdraw-flash");
+          setTimeout(() => availPanel.classList.remove("withdraw-flash"), 1600);
+
+          showAnimatedBanner(
+            `Descuento de -$${amount.toFixed(2)} USDT por retiro en ${coin}`,
+            `Nuevo saldo disponible: $${acc.balance.toFixed(2)} USDT`
+          );
           renderUI();
         };
 
